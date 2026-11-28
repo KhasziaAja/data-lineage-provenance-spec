@@ -2,7 +2,8 @@
 
 **R&D・知的財産・学術成果物のための暗号学的因果血統追跡、秘匿来歴証明、および決定論的ロイヤリティ分配規格**
 
-*Language / 言語:* *[English (README.md)](./README.md)* | ***日本語***  
+*Language / 言語:* *[English (README.md)](./README.md)* *|* ***日本語***
+
 *Engineering Note: 本仕様書における数理定式化、脅威モデルのカウンターパッチ、およびシステム境界定義は、AIによる構造化エンジニアリングの補助を受けて作成されている。*
 
 ---
@@ -55,6 +56,7 @@
 #### 3. スコープ・非目標（Non-Goals）・4つのシステム境界面
 
 ##### 3.1 できること（In-Scope）
+
 * **不変の因果・派生血統記録：** R&Dログ、特許請求項（クレーム）、学術成果物をコンテンツ指向ノードとして追記専用の再帰的Merkle-DAGに登録し、親ハッシュ集合 $\{P_1, \dots, P_n\}$ へ暗号学的に結合する。
 * **ゼロ知識来歴証明（Satori ZKP Shield）：** 生ペイロードや未公開の営業秘密を一切開示することなく、正当な上流ノードからの因果的派生および監査ゲート通過を証明する。
 * **最小信頼継承則と遡及的純度執行：** 全祖先の中で最も低い保証ランクによって子孫の実効保証ランクの上限を拘束し、上流の隔離・失効シグナルを全子孫へ決定論的に伝播する。
@@ -63,6 +65,7 @@
 * **暗号化シュレッディング互換性：** オンチェーンのMerkle-DAGハッシュ整合性を破壊することなく、オフチェーン復号鍵の破棄によってGDPR「忘れられる権利」および営業秘密抹消要請に適合する。
 
 ##### 3.2 できないこと（Out-of-Scope / 構造的限界）
+
 * **法的特許権の付与や裁判所判断の代替：** 本仕様は先行技術（Prior Art）および技術的派生の暗号学的証明を提供するものであり、特許庁による新規性・進歩性の法的審査や裁判所の侵害判決そのものを代替しない。
 * **未登録のオフチェーン契約の自動捕捉：** DAG上で暗号学的ハンドオーバーコミットメントを行わずに当事者間で秘密裏に締結された相対契約を自動追跡・執行することはできない。
 * **記録されていない暗黙知の自動復元：** 記録された成果物およびクレーム依存関係を追跡するものであり、文書化されていない人間の経験則や暗黙知を自動推論することはしない。
@@ -94,31 +97,45 @@
 
 #### 5. コア数理構造骨格（Tier 1 公開仕様）
 
-*(※以下は公開される構造方程式および参照基準値である。ドメイン固有の校正曲線および敵対的ミキシング分布は Tier 2 `[Foundry Core / Proprietary Calibration]` に隔離される。)*
+*(※以下は公開される構造方程式および参照基準値である。ドメイン固有の校正曲線および敵対的ミキシング分布は Tier 2 Foundry Core 校正領域に隔離される。)*
 
 ##### 5.1 コンテンツ指向 Merkle-DAG ノード結合
+
 有向非巡回グラフ $G = (\mathcal{V}, \mathcal{E})$ および親ノード集合 $\mathcal{P}(r) = \{p \in \mathcal{V} \mid (p, r) \in \mathcal{E}\}$ において：
 
-$$\text{ID}(r) = \mathcal{H}\left( C_{\text{payload}}(r) \;\|\; \text{Sort}\left(\{\text{ID}(p)\}_{p \in \mathcal{P}(r)}\right) \;\|\; \text{Meta}_{\text{schema}}(r) \right)$$
+$$
+\text{ID}(r) = \mathcal{H}\left( C_{\text{payload}}(r) \;\|\; \text{Sort}\left(\{\text{ID}(p)\}_{p \in \mathcal{P}(r)}\right) \;\|\; \text{Meta}_{\text{schema}}(r) \right)
+$$
 
 厳密な因果的非巡回不変条件 $\forall p \in \mathcal{P}(r),\; t_{\text{issue}}(r) > t_{\text{issue}}(p)$ を満たす必要がある。
 
 ##### 5.2 最小信頼継承則と遅延評価ティア解決（Patch-DL-04）
+
 保証ランクは $\{1, 2, 3\}$ で順序付けられ、$1$ が最高保証を示す。クエリ評価時刻 $t$ における実効ランク：
 
-$$\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}$$
+$$
+\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
+$$
 
 ##### 5.3 推移的純度および汚染伝播方程式（Patch-DL-01）
+
 失効状態 $\text{Rev}(u, t) \in \{0: \text{Valid}, 1: \text{Quarantine}, 2: \text{HardRevoked}\}$、血統深さ $d(r)$、および参照深さ減衰定数 $\gamma_{\text{depth}} = 0.01$ を用いて：
 
-$$T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}} \text{Rev}(u, t) = 0 \right) \cdot \min_{u \in \text{Anc}(r) \cup \{r\}} T_{\text{hash}}(u) \cdot \frac{1}{1 + \gamma_{\text{depth}} \ln(1 + d(r))}$$
+$$
+T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}} \text{Rev}(u, t) = 0 \right) \cdot \min_{u \in \text{Anc}(r) \cup \{r\}} T_{\text{hash}}(u) \cdot \frac{1}{1 + \gamma_{\text{depth}} \ln(1 + d(r))}
+$$
 
-$$\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)$$
+$$
+\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)
+$$
 
 ##### 5.4 非同期ティア昇格の状態遷移
+
 ノード識別子 $\text{ID}(r)$ を不変のまま維持し、事後監査証明 $\Pi_{\text{audit}}(r, t)$ による単調上位昇格（$3 \to 2 \to 1$）のみを許可する：
 
-$$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
+$$
+\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)
+$$
 
 ##### 5.5 DAG ロイヤリティ分配と反シビル帰属重み（Patch-DL-02）
 
@@ -151,18 +168,18 @@ $$
 #### 6. リポジトリ構成（二層アーキテクチャ）
 
 * **Tier 1 — 公開プロトコル仕様（本リポジトリ / MIT License）：**
-  * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): プロトコル概要、全体アーキテクチャ図、スコープ境界、防衛パッチ、コア数理骨格。
-  * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): システム境界詳細、脅威モデル、Patch-DL-01〜05 の数理導出、Tier 1 / Tier 2 分離マトリクス。
-  * [`docs/02_dag_zkp_protocol.en.md`](./docs/02_dag_zkp_protocol.en.md) / [`docs/02_dag_zkp_protocol.ja.md`](./docs/02_dag_zkp_protocol.ja.md): 再帰的Merkle-DAG状態遷移、Satori ZKP回路I/O、非同期ティア昇格ルール、暗号化シュレッディング（GDPR）、C2PA/W3C VC ブリッジ仕様。
-  * [`docs/03_schema_royalty.en.md`](./docs/03_schema_royalty.en.md) / [`docs/03_schema_royalty.ja.md`](./docs/03_schema_royalty.ja.md): 標準JSONスキーマ（`LineageNode`, `RoyaltySplitReceipt`）、Lineage Query / ZKP Verifier API仕様、ステルス・プールド清算プロトコル。
-  * [`ISSUES.en.md`](./ISSUES.en.md) / [`ISSUES.ja.md`](./ISSUES.ja.md): 未解決の暗号学・グラフ理論・知財法務・分散システム研究課題（Issue #01 〜 Issue #10）。
-  * [`SECURITY.en.md`](./SECURITY.en.md) / [`SECURITY.ja.md`](./SECURITY.ja.md): 脆弱性報告ポリシー、二層境界ガバナンス、機関向け校正アクセス窓口。
-  * [`LICENSE`](./LICENSE): MIT License 標準テキスト。
-* **Tier 2 — Foundry Core（`[Foundry Core / Proprietary Calibration]` — 非公開）：**
+  * [README.md](./README.md) / [README.ja.md](./README.ja.md): プロトコル概要、全体アーキテクチャ図、スコープ境界、防衛パッチ、コア数理骨格。
+  * [docs/01_architecture.en.md](./docs/01_architecture.en.md) / [docs/01_architecture.ja.md](./docs/01_architecture.ja.md): システム境界詳細、脅威モデル、Patch-DL-01〜05 の数理導出、Tier 1 / Tier 2 分離マトリクス。
+  * [docs/02_dag_zkp_protocol.en.md](./docs/02_dag_zkp_protocol.en.md) / [docs/02_dag_zkp_protocol.ja.md](./docs/02_dag_zkp_protocol.ja.md): 再帰的Merkle-DAG状態遷移、Satori ZKP回路I/O、非同期ティア昇格ルール、暗号化シュレッディング（GDPR）、C2PA/W3C VC ブリッジ仕様。
+  * [docs/03_schema_royalty.en.md](./docs/03_schema_royalty.en.md) / [docs/03_schema_royalty.ja.md](./docs/03_schema_royalty.ja.md): 標準JSONスキーマ（`LineageNode`, `RoyaltySplitReceipt`）、Lineage Query / ZKP Verifier API仕様、ステルス・プールド清算プロトコル。
+  * [ISSUES.en.md](./ISSUES.en.md) / [ISSUES.ja.md](./ISSUES.ja.md): 未解決の暗号学・グラフ理論・知財法務・分散システム研究課題（Issue #01 〜 Issue #10）。
+  * [SECURITY.en.md](./SECURITY.en.md) / [SECURITY.ja.md](./SECURITY.ja.md): 脆弱性報告ポリシー、二層境界ガバナンス、機関向け校正アクセス窓口。
+  * [LICENSE](./LICENSE): MIT License 標準テキスト。
+* **Tier 2 — Foundry Core 校正領域（非公開 / プロプライエタリ）：**
   * ドメイン固有のDAG減衰曲線、時間遅延ミキシングのエポック計画とダミー証明確率分布、カナリアトラップ抽出率、およびルートアンカー署名インフラ。
 
 ---
 
 #### 7. 貢献およびオープン研究について
 
-再帰的SNARK状態フォールディング（Issue #01）、グラフ差分プライバシー境界（Issue #02）、特許クレーム依存関係パーサー（Issue #03）、および外部CRL/OCSP双方向失効同期ブリッジ（Issue #06）に関する Pull Request や形式検証レビューを歓迎する。提出前に [`ISSUES.ja.md`](./ISSUES.ja.md) および [`SECURITY.ja.md`](./SECURITY.ja.md) を参照のこと。
+再帰的SNARK状態フォールディング（Issue #01）、グラフ差分プライバシー境界（Issue #02）、特許クレーム依存関係パーサー（Issue #03）、および外部CRL/OCSP双方向失効同期ブリッジ（Issue #06）に関する Pull Request や形式検証レビューを歓迎する。提出前に [ISSUES.ja.md](./ISSUES.ja.md) および [SECURITY.ja.md](./SECURITY.ja.md) を参照のこと。
