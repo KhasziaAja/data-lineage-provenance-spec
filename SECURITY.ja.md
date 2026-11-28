@@ -15,8 +15,8 @@
 
 | ガバナンス階層 | 可視性・ライセンス | スコープおよび管理対象コンポーネント |
 | :--- | :--- | :--- |
-| **Tier 1：公開プロトコル仕様** | 公開 (MIT License) | Merkle-DAG ノード／エッジ JSON スキーマ（`LineageNode`, `RoyaltySplitReceipt`）、最小信頼継承則（$\text{Tier}_{\text{eff}}$）、対数減衰フロアクランプ（`Patch-DL-01`）、親エッジ正規化・確率質量保存則（`Patch-DL-02`）、Satori ZKP 公開入出力関係式（$\mathcal{R}_{\text{Lineage}}$）、非同期ティア昇格状態遷移、暗号化シュレッディング手順（`Patch-DL-03`）、および C2PA / W3C VC ブリッジ仕様。 |
-| **Tier 2：Foundry Core 校正領域** | 非公開 / 機関限定（プロプライエタリ） | ドメイン別 DAG 減衰曲線（$\delta_{\text{dag}}$）、時間遅延ミキシング（Temporal Chaffing）のエポック窓スケジュール、ダミー証明確率分布、検証ノード共謀検知用カナリアトラップ抽出率、敵対的因果デルタ埋め込みマージン、およびルートアンカー署名インフラ。 |
+| **Tier 1：公開プロトコル仕様** | 公開 (MIT License) | Merkle-DAG ノード／エッジ JSON スキーマ（`LineageNode`, `RoyaltySplitReceipt`）、最小信頼継承則（Tier<sub>eff</sub>）、対数減衰フロアクランプ（`Patch-DL-01`）、親エッジ正規化・確率質量保存則（`Patch-DL-02`）、Satori ZKP 公開入出力関係式（<i>R</i><sub>Lineage</sub>）、非同期ティア昇格状態遷移、暗号化シュレッディング手順（`Patch-DL-03`）、および C2PA / W3C VC ブリッジ仕様。 |
+| **Tier 2：Foundry Core 校正領域** | 非公開 / 機関限定（プロプライエタリ） | ドメイン別 DAG 減衰曲線（&delta;<sub>dag</sub>）、時間遅延ミキシング（Temporal Chaffing）のエポック窓スケジュール、ダミー証明確率分布、検証ノード共謀検知用カナリアトラップ抽出率、敵対的因果デルタ埋め込みマージン、およびルートアンカー署名インフラ。 |
 
 ##### 報告対象となる脆弱性 vs. 意図的設計（スコープ外）
 * **報告対象（In-Scope）：** Merkle-DAG 親バインディングにおける暗号学的衝突または原像バイパス、$\mathcal{R}_{\text{Lineage}}$ におけるゼロ知識健全性の欠陥、ダイヤモンド型DAGでのロイヤリティ水増しを許すエッジ質量正規化バイパス、遅延評価ティア解決における情報漏洩、または JSON Schema パーサーの脆弱性。
