@@ -1,0 +1,158 @@
+### Data Lineage & Provenance Spec (DLPS-SPEC-01)
+
+**Cryptographic Causal Lineage, Privacy-Preserving Provenance, and Deterministic Royalty Attribution Standard for R&D, Intellectual Property, and Scientific Artifacts**
+
+*Language / 言語:* ***English*** | *[日本語 (README.ja.md)](./README.ja.md)*  
+*Engineering Note: Structural formulations, threat-model countermeasures, and mathematical boundary definitions in this specification were compiled with AI-assisted structural engineering.*
+
+---
+
+#### 1. Core Philosophy & Problem Statement
+
+Modern research and development (R&D), patent prosecution, and scientific publishing suffer from three structural failures:
+
+1. **Lineage Erasure & Attribution Collapse:** Valuable upstream artifacts—negative experimental logs, rejected patent drafts, and foundational preprints—are routinely stripped of causal attribution when downstream products or derivative claims are commercialized.
+2. **The Transparency–Secrecy Dilemma:** Proving prior art or technical derivation traditionally requires disclosing raw trade secrets, experimental parameters, or unpublished manuscripts, exposing innovators to misappropriation before legal protection matures.
+3. **Provenance Laundering & Contamination:** Without cryptographic binding to upstream quality states, low-integrity or synthetic artifacts can be repackaged into derivative graphs, while upstream retractions or data falsifications fail to propagate downstream.
+
+**Data Lineage & Provenance Spec (DLPS-SPEC-01)** defines an append-only, content-addressed **Recursive Merkle-DAG** protocol coupled with **Satori ZKP Shield** proofs and **Normalized Edge-Mass Conservation** mathematics. It enables innovators to cryptographically anchor causal derivation without revealing underlying payloads, enforce strict weakest-link purity invariants, and compute deterministic, privacy-preserving royalty splits across multi-hop dependency graphs.
+
+---
+
+#### 2. System Architecture Overview
+
+```text
+[Upstream Sources: R&D Logs / Patent Claims / Academic Preprints / Provenance Oracles]
+       │  (Signed Origin Receipts & Parent Hash References {P_1, ..., P_n})
+       ▼
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│                 DATA LINEAGE & PROVENANCE LEDGER (DLPS-SPEC-01)                   │
+│                                                                                   │
+│  1. Merkle-DAG Binding & Weakest-Link Gate (Patch-DL-01 & Lazy Tier Evaluation)   │
+│     ├─ Content-Addressed Node ID: H(C_payload || Sort(Parent_IDs) || Meta)        │
+│     └─ Caps Effective Rank: Tier_eff(r,t) = max(Tier_proc(r), max Tier_state(u,t))│
+│                                                                                   │
+│  2. Satori ZKP Shield & Commitment Freezing (Patch-DL-03)                         │
+│     ├─ Proves causal derivation & audit compliance without revealing payload X_r  │
+│     └─ Decouples off-chain key shredding (GDPR) from on-chain commitment C_payload│
+│                                                                                   │
+│  3. Transitive Purity & Retroactive Contamination Propagation                     │
+│     └─ Propagates Quarantine / HardRevoked flags & logarithmic purity decay       │
+│                                                                                   │
+│  4. DAG Royalty Split & Stealth Epoch Settlement (Patch-DL-02 & Patch-DL-05)      │
+│     ├─ Normalized edge-mass conservation (Σ α_{x->y} = 1) + Causal Delta Gate     │
+│     └─ ZK-Rollup epoch aggregation preventing R&D dependency graph reconstruction │
+└─────────────────────────────────────────┬─────────────────────────────────────────┘
+                                          │
+          ┌───────────────────────────────┼───────────────────────────────┐
+          ▼                               ▼                               ▼
+[Downstream AI & Data Pipelines]  [IP & Royalty Clearinghouses]   [External Standards Bridge]
+ (Purity Query & Feed Linkage)     (Stealth Cumulative Payouts)    (C2PA / W3C VC Assertions)
+```
+
+---
+
+#### 3. Scope, Non-Goals & System Boundaries
+
+##### 3.1 In-Scope (What This Specification Does)
+* **Immutable Causal & Derivative Lineage:** Anchors R&D logs, patent claims, and scientific artifacts as content-addressed nodes in an append-only Recursive Merkle-DAG bound to parent hash sets $\{P_1, \dots, P_n\}$.
+* **Zero-Knowledge Provenance Proofs:** Proves valid causal derivation and audit gate compliance via Satori ZKP Shield circuits without disclosing raw payloads or unpublished trade secrets.
+* **Weakest-Link & Retroactive Purity Enforcement:** Caps downstream effective assurance tiers by the weakest ancestor and propagates quarantine/revocation signals deterministically across all descendants.
+* **Asynchronous Tier Promotion:** Allows early-stage drafts (Tier 3) to advance to higher assurance ranks (Tier 2 / Tier 1) upon subsequent peer review or physical audit without altering their original DAG node identifiers.
+* **Deterministic DAG Royalty Attribution:** Computes normalized, anti-sybil contribution weights across multi-path DAGs to allocate downstream licensing fees to both positive IP (patents/papers) and negative IP (validated failure logs).
+* **Cryptographic Shredding Compatibility:** Supports GDPR right-to-erasure and trade-secret purge mandates via off-chain key destruction without breaking on-chain Merkle-DAG hash integrity.
+
+##### 3.2 Out-of-Scope / Non-Goals (Structural Limitations)
+* **No Legal Patent Grant or Judicial Substitution:** Provides cryptographic proof of prior art and technical derivation, not statutory patentability examination or judicial infringement rulings.
+* **No Capture of Unregistered Off-Chain Agreements:** Cannot enforce or track bilateral contracts executed privately without cryptographic handover commitments on the DAG.
+* **No Automated Reconstruction of Unrecorded Tacit Knowledge:** Tracks recorded artifacts and claim dependencies; cannot infer undocumented human heuristics.
+* **No Fiat Bank Clawback Execution:** Issues deterministic attribution proofs and settlement receipts; does not execute statutory garnishment across traditional banking rails (e.g., SWIFT).
+* **No Raw Binary Hosting:** Stores cryptographic digests, ZKP proofs, and content-addressable URIs—not multi-petabyte raw experimental datasets or full patent PDFs.
+
+##### 3.3 Four System Boundaries
+
+| Boundary | Protocol Responsibility (Inside) | External Responsibility (Outside) | Interface Standard |
+| :--- | :--- | :--- | :--- |
+| **1. Upstream Ingestion Boundary** | Receipt verification, Merkle-DAG node binding, parent chain validation, asynchronous tier promotion. | Physical sensor anti-tampering, raw data cleansing audits, patent XML/LaTeX syntactic parsing. | Signed Provenance Receipt & Ingestion Schema |
+| **2. IP & Settlement Boundary** | Multi-path DAG traversal, normalized weight calculation, stealth epoch payout proof generation. | Fiat/smart-contract fund transfer, tax withholding, bankruptcy lien priority adjudication. | `RoyaltySplitReceipt` (JSON / Protobuf) |
+| **3. Open Spec vs. Core Boundary** | **Tier 1 (Public):** DAG schemas, weakest-link invariants, ZKP circuit I/O, C2PA/W3C VC bindings. | **Tier 2 (Closed):** Temporal chaffing distributions, canary trap rates, domain-specific decay curves. | Lineage Query & ZKP Verifier Interface |
+| **4. Downstream & Standards Boundary** | Transitive purity computation, retroactive contamination flags, external CRL/OCSP state translation. | Downstream ML training weight application, external C2PA/W3C certificate authority key management. | `GET /v1/lineage/{id}/purity` & C2PA/VC Bridge |
+
+---
+
+#### 4. Red-Teaming Countermeasures (Patches DL-01 to DL-05)
+
+Adversarial modeling against mathematical collapse, economic gaming, and metadata reconstruction produced five structural countermeasures integrated into the core protocol:
+
+* **Patch-DL-01 — Logarithmic Purity Floor Clamp:** Replaces naive multiplicative purity decay (which collapses legitimate 100-generation lineages toward zero) with a bottleneck-minimum clamp modulated by a gentle logarithmic depth factor.
+* **Patch-DL-02 — Normalized Edge-Mass Conservation:** Enforces $\sum_{x \in \mathcal{P}(y)} \alpha_{x \to y} = 1$ at every node to align attribution flow with an absorbing Markov chain, preventing diamond-DAG path-proliferation attacks from inflating royalty shares.
+* **Patch-DL-03 — Commitment-Immutable Proof Freezing:** Freezes cryptographic payload commitments $C_{\text{payload}}(p)$ and initial ZKP proofs on-chain at registration, ensuring descendant ZKP verification remains valid even after off-chain decryption keys are destroyed for GDPR compliance.
+* **Patch-DL-04 — Lazy Tier Evaluation:** Resolves effective assurance ranks $\text{Tier}_{\text{eff}}(r, t)$ dynamically at query time rather than rewriting descendant trees on every upstream tier promotion, preventing write-amplification DoS while guaranteeing instant propagation.
+* **Patch-DL-05 — Stealth Cumulative Payout:** Aggregates royalty splits inside an epoch-level ZK-Rollup and emits only cumulative zero-knowledge settlement proofs per recipient, preventing competitors from reconstructing confidential R&D dependency graphs from public payout ratios.
+
+---
+
+#### 5. Core Mathematical Skeleton (Tier 1 Public Structure)
+
+*(Note: Structural equations and reference baseline constants are published below. Domain-specific calibration curves and adversarial mixing distributions reside in Tier 2 `[Foundry Core / Proprietary Calibration]`.)*
+
+##### 5.1 Content-Addressed Merkle-DAG Node Binding
+For a directed acyclic graph $G = (\mathcal{V}, \mathcal{E})$ and parent set $\mathcal{P}(r) = \{p \in \mathcal{V} \mid (p, r) \in \mathcal{E}\}$:
+
+$$\text{ID}(r) = \mathcal{H}\left( C_{\text{payload}}(r) \;\|\; \text{Sort}\left(\{\text{ID}(p)\}_{p \in \mathcal{P}(r)}\right) \;\|\; \text{Meta}_{\text{schema}}(r) \right)$$
+
+Subject to the strict causal acyclicity invariant: $\forall p \in \mathcal{P}(r),\; t_{\text{issue}}(r) > t_{\text{issue}}(p)$.
+
+##### 5.2 Weakest-Link Provenance Invariant & Lazy Tier Resolution (Patch-DL-04)
+Assurance tiers are ordered $\{1, 2, 3\}$ where $1$ denotes highest assurance. Effective tier at query time $t$:
+
+$$\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}$$
+
+##### 5.3 Transitive Purity & Contamination Propagation (Patch-DL-01)
+With node revocation state $\text{Rev}(u, t) \in \{0: \text{Valid}, 1: \text{Quarantine}, 2: \text{HardRevoked}\}$, lineage depth $d(r)$, and baseline depth decay constant $\gamma_{\text{depth}} = 0.01$:
+
+$$T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}} \text{Rev}(u, t) = 0 \right) \cdot \min_{u \in \text{Anc}(r) \cup \{r\}} T_{\text{hash}}(u) \cdot \frac{1}{1 + \gamma_{\text{depth}} \ln(1 + d(r))}$$
+
+$$\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)$$
+
+##### 5.4 Asynchronous Tier Promotion State Transition
+Monotonic upward promotion ($3 \to 2 \to 1$) via post-registration audit proof $\Pi_{\text{audit}}(r, t)$ without mutating $\text{ID}(r)$:
+
+$$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
+
+##### 5.5 DAG Royalty Split & Anti-Sybil Attribution (Patch-DL-02)
+Total commercial royalty pool $R_{\text{total}}$ splits into Negative IP ($R_{\text{neg}}$) and Positive IP ($R_{\text{pos}}$) subject to reference cap $\theta_{\text{neg\_max}} = 0.80$:
+
+$$R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg\_max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^*)} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}$$
+
+Normalized multi-path attribution weight $W(u \to r^*)$ for ancestor $u \in \text{Anc}(r^*)$ with baseline hop decay $\delta_{\text{dag}} = 0.30$, causal delta threshold $\theta_{\text{causal}} = 0.15$, and $\epsilon = 10^{-12}$:
+
+$$\tilde{W}(u \to r^*) = \sum_{\pi \in \text{Paths}(u \to r^*)} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)$$
+
+$$W(u \to r^*) = \frac{\tilde{W}(u \to r^*)}{\sum_{v \in \text{Anc}(r^*)} \tilde{W}(v \to r^*) + \epsilon}$$
+
+##### 5.6 Satori ZKP Shield Constraint Relation ($\mathcal{R}_{\text{Lineage}}$)
+*(Note: $\text{Commit}$ instantiates $\text{Poseidon}$ inside the arithmetic ZKP circuit.)*
+
+$$\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit\_Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}$$
+
+---
+
+#### 6. Repository Structure (Two-Tier Architecture)
+
+* **Tier 1 — Public Protocol Specification (This Repository / MIT License):**
+  * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): Protocol overview, architecture diagram, scope boundaries, red-teaming patches, and core mathematical skeleton.
+  * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): Detailed system boundaries, threat model, mathematical derivations for Patches DL-01 to DL-05, and Tier 1/Tier 2 separation matrix.
+  * [`docs/02_dag_zkp_protocol.en.md`](./docs/02_dag_zkp_protocol.en.md) / [`docs/02_dag_zkp_protocol.ja.md`](./docs/02_dag_zkp_protocol.ja.md): Recursive Merkle-DAG state machine, Satori ZKP circuit I/O, asynchronous tier promotion rules, cryptographic shredding (GDPR), and C2PA/W3C VC bridge specifications.
+  * [`docs/03_schema_royalty.en.md`](./docs/03_schema_royalty.en.md) / [`docs/03_schema_royalty.ja.md`](./docs/03_schema_royalty.ja.md): Standard JSON Schemas (`LineageNode`, `RoyaltySplitReceipt`), REST/gRPC Lineage Query & ZKP Verifier endpoints, and Stealth Cumulative Payout settlement protocols.
+  * [`ISSUES.en.md`](./ISSUES.en.md) / [`ISSUES.ja.md`](./ISSUES.ja.md): Open cryptographic, graph-theoretic, IP law, and distributed-systems research issues (Issue #01 – Issue #10).
+  * [`SECURITY.en.md`](./SECURITY.en.md) / [`SECURITY.ja.md`](./SECURITY.ja.md): Vulnerability disclosure policy, two-tier boundary enforcement, and institutional calibration access.
+  * [`LICENSE`](./LICENSE): Standard MIT License text.
+* **Tier 2 — Foundry Core (`[Foundry Core / Proprietary Calibration]` — Restricted):**
+  * Domain-specific DAG attenuation curves, temporal chaffing epoch schedules and dummy-proof probability distributions, canary trap sampling rates, and root anchor signing infrastructure.
+
+---
+
+#### 7. Contributing & Open Research
+
+Pull requests and formal verification critiques targeting recursive SNARK state-folding (Issue #01), graph differential privacy bounds (Issue #02), patent claim dependency parsing (Issue #03), and cross-standard CRL/OCSP revocation bridges (Issue #06) are welcomed. Please consult [`ISSUES.en.md`](./ISSUES.en.md) and [`SECURITY.en.md`](./SECURITY.en.md) prior to submission.
