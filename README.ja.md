@@ -121,20 +121,30 @@ $$\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \su
 $$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
 
 ##### 5.5 DAG ロイヤリティ分配と反シビル帰属重み（Patch-DL-02）
-商業化ノード $r^*$ の総ロイヤリティプール $R_{\text{total}}$ は、参照上限キャップ $\theta_{\text{neg\_max}} = 0.80$ の下で負の知財プール $R_{\text{neg}}$ と正の知財プール $R_{\text{pos}}$ へ分割される：
 
-$$R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg\_max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^*)} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}$$
+商業化ノード $r^{\ast}$ の総ロイヤリティプール $R_{\text{total}}$ は、参照上限キャップ $\theta_{\text{neg-max}} = 0.80$ の下で負の知財プール $R_{\text{neg}}$ と正の知財プール $R_{\text{pos}}$ へ分割される：
 
-祖先ノード $u \in \text{Anc}(r^*)$ の正規化多経路帰属重み $W(u \to r^*)$（参照ホップ減衰 $\delta_{\text{dag}} = 0.30$、因果デルタ閾値 $\theta_{\text{causal}} = 0.15$、正則化項 $\epsilon = 10^{-12}$）：
+$$
+R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg-max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^{\ast})} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}
+$$
 
-$$\tilde{W}(u \to r^*) = \sum_{\pi \in \text{Paths}(u \to r^*)} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)$$
+祖先ノード $u \in \text{Anc}(r^{\ast})$ の正規化多経路帰属重み $W(u \to r^{\ast})$（参照ホップ減衰 $\delta_{\text{dag}} = 0.30$、因果デルタ閾値 $\theta_{\text{causal}} = 0.15$、正則化項 $\epsilon = 10^{-12}$）：
 
-$$W(u \to r^*) = \frac{\tilde{W}(u \to r^*)}{\sum_{v \in \text{Anc}(r^*)} \tilde{W}(v \to r^*) + \epsilon}$$
+$$
+\tilde{W}(u \to r^{\ast}) = \sum_{\pi \in \text{Paths}(u \to r^{\ast})} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)
+$$
+
+$$
+W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\ast})} \tilde{W}(v \to r^{\ast}) + \epsilon}
+$$
 
 ##### 5.6 Satori ZKP秘匿シールド制約関係式（$\mathcal{R}_{\text{Lineage}}$）
-*(※注記：算術ZKP回路内部において $\text{Commit}$ は $\text{Poseidon}$ ハッシュとして実装される。)*
 
-$$\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit\_Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}$$
+*(※注記：算術ZKP回路内部において `Commit` は `Poseidon` ハッシュとして実装される。)*
+
+$$
+\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit-Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}
+$$
 
 ---
 
