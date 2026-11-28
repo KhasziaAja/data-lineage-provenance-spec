@@ -2,7 +2,8 @@
 
 **Cryptographic Causal Lineage, Privacy-Preserving Provenance, and Deterministic Royalty Attribution Standard for R&D, Intellectual Property, and Scientific Artifacts**
 
-*Language / 言語:* ***English*** | *[日本語 (README.ja.md)](./README.ja.md)*  
+*Language / 言語:* ***English*** *|* *[日本語 (README.ja.md)](./README.ja.md)*
+
 *Engineering Note: Structural formulations, threat-model countermeasures, and mathematical boundary definitions in this specification were compiled with AI-assisted structural engineering.*
 
 ---
@@ -55,6 +56,7 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 #### 3. Scope, Non-Goals & System Boundaries
 
 ##### 3.1 In-Scope (What This Specification Does)
+
 * **Immutable Causal & Derivative Lineage:** Anchors R&D logs, patent claims, and scientific artifacts as content-addressed nodes in an append-only Recursive Merkle-DAG bound to parent hash sets $\{P_1, \dots, P_n\}$.
 * **Zero-Knowledge Provenance Proofs:** Proves valid causal derivation and audit gate compliance via Satori ZKP Shield circuits without disclosing raw payloads or unpublished trade secrets.
 * **Weakest-Link & Retroactive Purity Enforcement:** Caps downstream effective assurance tiers by the weakest ancestor and propagates quarantine/revocation signals deterministically across all descendants.
@@ -63,6 +65,7 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 * **Cryptographic Shredding Compatibility:** Supports GDPR right-to-erasure and trade-secret purge mandates via off-chain key destruction without breaking on-chain Merkle-DAG hash integrity.
 
 ##### 3.2 Out-of-Scope / Non-Goals (Structural Limitations)
+
 * **No Legal Patent Grant or Judicial Substitution:** Provides cryptographic proof of prior art and technical derivation, not statutory patentability examination or judicial infringement rulings.
 * **No Capture of Unregistered Off-Chain Agreements:** Cannot enforce or track bilateral contracts executed privately without cryptographic handover commitments on the DAG.
 * **No Automated Reconstruction of Unrecorded Tacit Knowledge:** Tracks recorded artifacts and claim dependencies; cannot infer undocumented human heuristics.
@@ -94,31 +97,45 @@ Adversarial modeling against mathematical collapse, economic gaming, and metadat
 
 #### 5. Core Mathematical Skeleton (Tier 1 Public Structure)
 
-*(Note: Structural equations and reference baseline constants are published below. Domain-specific calibration curves and adversarial mixing distributions reside in Tier 2 `[Foundry Core / Proprietary Calibration]`.)*
+*(Note: Structural equations and reference baseline constants are published below. Domain-specific calibration curves and adversarial mixing distributions reside in Tier 2 Foundry Core Calibration.)*
 
 ##### 5.1 Content-Addressed Merkle-DAG Node Binding
+
 For a directed acyclic graph $G = (\mathcal{V}, \mathcal{E})$ and parent set $\mathcal{P}(r) = \{p \in \mathcal{V} \mid (p, r) \in \mathcal{E}\}$:
 
-$$\text{ID}(r) = \mathcal{H}\left( C_{\text{payload}}(r) \;\|\; \text{Sort}\left(\{\text{ID}(p)\}_{p \in \mathcal{P}(r)}\right) \;\|\; \text{Meta}_{\text{schema}}(r) \right)$$
+$$
+\text{ID}(r) = \mathcal{H}\left( C_{\text{payload}}(r) \;\|\; \text{Sort}\left(\{\text{ID}(p)\}_{p \in \mathcal{P}(r)}\right) \;\|\; \text{Meta}_{\text{schema}}(r) \right)
+$$
 
 Subject to the strict causal acyclicity invariant: $\forall p \in \mathcal{P}(r),\; t_{\text{issue}}(r) > t_{\text{issue}}(p)$.
 
 ##### 5.2 Weakest-Link Provenance Invariant & Lazy Tier Resolution (Patch-DL-04)
+
 Assurance tiers are ordered $\{1, 2, 3\}$ where $1$ denotes highest assurance. Effective tier at query time $t$:
 
-$$\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}$$
+$$
+\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
+$$
 
 ##### 5.3 Transitive Purity & Contamination Propagation (Patch-DL-01)
+
 With node revocation state $\text{Rev}(u, t) \in \{0: \text{Valid}, 1: \text{Quarantine}, 2: \text{HardRevoked}\}$, lineage depth $d(r)$, and baseline depth decay constant $\gamma_{\text{depth}} = 0.01$:
 
-$$T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}} \text{Rev}(u, t) = 0 \right) \cdot \min_{u \in \text{Anc}(r) \cup \{r\}} T_{\text{hash}}(u) \cdot \frac{1}{1 + \gamma_{\text{depth}} \ln(1 + d(r))}$$
+$$
+T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}} \text{Rev}(u, t) = 0 \right) \cdot \min_{u \in \text{Anc}(r) \cup \{r\}} T_{\text{hash}}(u) \cdot \frac{1}{1 + \gamma_{\text{depth}} \ln(1 + d(r))}
+$$
 
-$$\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)$$
+$$
+\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)
+$$
 
 ##### 5.4 Asynchronous Tier Promotion State Transition
+
 Monotonic upward promotion ($3 \to 2 \to 1$) via post-registration audit proof $\Pi_{\text{audit}}(r, t)$ without mutating $\text{ID}(r)$:
 
-$$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
+$$
+\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)
+$$
 
 ##### 5.5 DAG Royalty Split & Anti-Sybil Attribution (Patch-DL-02)
 
@@ -151,18 +168,18 @@ $$
 #### 6. Repository Structure (Two-Tier Architecture)
 
 * **Tier 1 — Public Protocol Specification (This Repository / MIT License):**
-  * [`README.md`](./README.md) / [`README.ja.md`](./README.ja.md): Protocol overview, architecture diagram, scope boundaries, red-teaming patches, and core mathematical skeleton.
-  * [`docs/01_architecture.en.md`](./docs/01_architecture.en.md) / [`docs/01_architecture.ja.md`](./docs/01_architecture.ja.md): Detailed system boundaries, threat model, mathematical derivations for Patches DL-01 to DL-05, and Tier 1/Tier 2 separation matrix.
-  * [`docs/02_dag_zkp_protocol.en.md`](./docs/02_dag_zkp_protocol.en.md) / [`docs/02_dag_zkp_protocol.ja.md`](./docs/02_dag_zkp_protocol.ja.md): Recursive Merkle-DAG state machine, Satori ZKP circuit I/O, asynchronous tier promotion rules, cryptographic shredding (GDPR), and C2PA/W3C VC bridge specifications.
-  * [`docs/03_schema_royalty.en.md`](./docs/03_schema_royalty.en.md) / [`docs/03_schema_royalty.ja.md`](./docs/03_schema_royalty.ja.md): Standard JSON Schemas (`LineageNode`, `RoyaltySplitReceipt`), REST/gRPC Lineage Query & ZKP Verifier endpoints, and Stealth Cumulative Payout settlement protocols.
-  * [`ISSUES.en.md`](./ISSUES.en.md) / [`ISSUES.ja.md`](./ISSUES.ja.md): Open cryptographic, graph-theoretic, IP law, and distributed-systems research issues (Issue #01 – Issue #10).
-  * [`SECURITY.en.md`](./SECURITY.en.md) / [`SECURITY.ja.md`](./SECURITY.ja.md): Vulnerability disclosure policy, two-tier boundary enforcement, and institutional calibration access.
-  * [`LICENSE`](./LICENSE): Standard MIT License text.
-* **Tier 2 — Foundry Core (`[Foundry Core / Proprietary Calibration]` — Restricted):**
+  * [README.md](./README.md) / [README.ja.md](./README.ja.md): Protocol overview, architecture diagram, scope boundaries, red-teaming patches, and core mathematical skeleton.
+  * [docs/01_architecture.en.md](./docs/01_architecture.en.md) / [docs/01_architecture.ja.md](./docs/01_architecture.ja.md): Detailed system boundaries, threat model, mathematical derivations for Patches DL-01 to DL-05, and Tier 1/Tier 2 separation matrix.
+  * [docs/02_dag_zkp_protocol.en.md](./docs/02_dag_zkp_protocol.en.md) / [docs/02_dag_zkp_protocol.ja.md](./docs/02_dag_zkp_protocol.ja.md): Recursive Merkle-DAG state machine, Satori ZKP circuit I/O, asynchronous tier promotion rules, cryptographic shredding (GDPR), and C2PA/W3C VC bridge specifications.
+  * [docs/03_schema_royalty.en.md](./docs/03_schema_royalty.en.md) / [docs/03_schema_royalty.ja.md](./docs/03_schema_royalty.ja.md): Standard JSON Schemas (`LineageNode`, `RoyaltySplitReceipt`), REST/gRPC Lineage Query & ZKP Verifier endpoints, and Stealth Cumulative Payout settlement protocols.
+  * [ISSUES.en.md](./ISSUES.en.md) / [ISSUES.ja.md](./ISSUES.ja.md): Open cryptographic, graph-theoretic, IP law, and distributed-systems research issues (Issue #01 – Issue #10).
+  * [SECURITY.en.md](./SECURITY.en.md) / [SECURITY.ja.md](./SECURITY.ja.md): Vulnerability disclosure policy, two-tier boundary enforcement, and institutional calibration access.
+  * [LICENSE](./LICENSE): Standard MIT License text.
+* **Tier 2 — Foundry Core Calibration (Restricted / Proprietary):**
   * Domain-specific DAG attenuation curves, temporal chaffing epoch schedules and dummy-proof probability distributions, canary trap sampling rates, and root anchor signing infrastructure.
 
 ---
 
 #### 7. Contributing & Open Research
 
-Pull requests and formal verification critiques targeting recursive SNARK state-folding (Issue #01), graph differential privacy bounds (Issue #02), patent claim dependency parsing (Issue #03), and cross-standard CRL/OCSP revocation bridges (Issue #06) are welcomed. Please consult [`ISSUES.en.md`](./ISSUES.en.md) and [`SECURITY.en.md`](./SECURITY.en.md) prior to submission.
+Pull requests and formal verification critiques targeting recursive SNARK state-folding (Issue #01), graph differential privacy bounds (Issue #02), patent claim dependency parsing (Issue #03), and cross-standard CRL/OCSP revocation bridges (Issue #06) are welcomed. Please consult [ISSUES.en.md](./ISSUES.en.md) and [SECURITY.en.md](./SECURITY.en.md) prior to submission.
