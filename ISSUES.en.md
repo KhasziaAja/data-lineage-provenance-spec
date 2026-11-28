@@ -33,9 +33,9 @@ This document catalogs the ten primary unresolved cryptographic, graph-theoretic
 * **Context & Bottleneck:** Patent specifications (USPTO, JPO, EPO bulk XML) express technical lineage through legal boundary syntax (e.g., *"characterized in that..."* / *"comprising..."*), mixing substantive bottleneck dependencies with boilerplate defensive citations.
 * **Objective:** Implement a deterministic claim-tree AST parser mapped to IPC/CPC ontologies that distinguishes substantive technical reliance from nominal prior-art citations to compute objective edge weights $\alpha_{p \to r}$.
 
-##### Issue #04: Game-Theoretic Equilibrium for Negative vs. Positive IP Cap ($\theta_{\text{neg\_max}}$)
-* **Context & Bottleneck:** In Equation 5.5, setting $\theta_{\text{neg\_max}}$ too high erodes commercialization incentives for downstream patent holders ($R_{\text{pos}}$), whereas setting it too low starves the ledger of high-value failure logs ($\mathcal{V}_{\text{neg}}$).
-* **Objective:** Prove Nash equilibrium bounds for $\theta_{\text{neg\_max}}$ across high-capital R&D sectors (e.g., pharmaceuticals, semiconductors, materials science) as a function of empirical failure-to-breakthrough ratios.
+##### Issue #04: Game-Theoretic Equilibrium for Negative vs. Positive IP Cap ($\theta_{\text{neg-max}}$)
+* **Context & Bottleneck:** In Equation 5.5, setting $\theta_{\text{neg-max}}$ too high erodes commercialization incentives for downstream patent holders ($R_{\text{pos}}$), whereas setting it too low starves the ledger of high-value failure logs ($\mathcal{V}_{\text{neg}}$).
+* **Objective:** Prove Nash equilibrium bounds for $\theta_{\text{neg-max}}$ across high-capital R&D sectors (e.g., pharmaceuticals, semiconductors, materials science) as a function of empirical failure-to-breakthrough ratios.
 
 ##### Issue #05: Anti-Troll Staking & Escrow Window Calibration for `QUARANTINE` Challenges
 * **Context & Bottleneck:** When an adversary flags an upstream node for contamination or falsification, transitioning to `QUARANTINE` (`rev_code = 1`) suspends downstream purity and routes epoch payouts to escrow holdback. Competitors could weaponize spurious challenges to freeze rival commercial launches.
