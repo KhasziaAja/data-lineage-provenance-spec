@@ -121,18 +121,26 @@ Monotonic upward promotion ($3 \to 2 \to 1$) via post-registration audit proof $
 $$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
 
 ##### 5.5 DAG Royalty Split & Anti-Sybil Attribution (Patch-DL-02)
-Total commercial royalty pool $R_{\text{total}}$ splits into Negative IP ($R_{\text{neg}}$) and Positive IP ($R_{\text{pos}}$) subject to reference cap $\theta_{\text{neg\_max}} = 0.80$:
 
-$$R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg\_max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^*)} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}$$
+Total commercial royalty pool $R_{\text{total}}$ splits into Negative IP ($R_{\text{neg}}$) and Positive IP ($R_{\text{pos}}$) subject to reference cap $\theta_{\text{neg-max}} = 0.80$:
 
-Normalized multi-path attribution weight $W(u \to r^*)$ for ancestor $u \in \text{Anc}(r^*)$ with baseline hop decay $\delta_{\text{dag}} = 0.30$, causal delta threshold $\theta_{\text{causal}} = 0.15$, and $\epsilon = 10^{-12}$:
+$$
+R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg-max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^{\ast})} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}
+$$
 
-$$\tilde{W}(u \to r^*) = \sum_{\pi \in \text{Paths}(u \to r^*)} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)$$
+Normalized multi-path attribution weight $W(u \to r^{\ast})$ for ancestor $u \in \text{Anc}(r^{\ast})$ with baseline hop decay $\delta_{\text{dag}} = 0.30$, causal delta threshold $\theta_{\text{causal}} = 0.15$, and $\epsilon = 10^{-12}$:
 
-$$W(u \to r^*) = \frac{\tilde{W}(u \to r^*)}{\sum_{v \in \text{Anc}(r^*)} \tilde{W}(v \to r^*) + \epsilon}$$
+$$
+\tilde{W}(u \to r^{\ast}) = \sum_{\pi \in \text{Paths}(u \to r^{\ast})} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)
+$$
+
+$$
+W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\ast})} \tilde{W}(v \to r^{\ast}) + \epsilon}
+$$
 
 ##### 5.6 Satori ZKP Shield Constraint Relation ($\mathcal{R}_{\text{Lineage}}$)
-*(Note: $\text{Commit}$ instantiates $\text{Poseidon}$ inside the arithmetic ZKP circuit.)*
+
+*(Note: `Commit` instantiates `Poseidon` inside the arithmetic ZKP circuit.)*
 
 $$\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit\_Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}$$
 
