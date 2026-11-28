@@ -95,26 +95,35 @@ $$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^
 
 ##### 3.5 Multi-Path Royalty Split & Causal Delta Gate
 
-$$R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg\_max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^*)} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}$$
+$$
+R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg-max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^{\ast})} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}
+$$
 
-$$\tilde{W}(u \to r^*) = \sum_{\pi \in \text{Paths}(u \to r^*)} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)$$
+$$
+\tilde{W}(u \to r^{\ast}) = \sum_{\pi \in \text{Paths}(u \to r^{\ast})} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)
+$$
 
-$$W(u \to r^*) = \frac{\tilde{W}(u \to r^*)}{\sum_{v \in \text{Anc}(r^*)} \tilde{W}(v \to r^*) + \epsilon}$$
+$$
+W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\ast})} \tilde{W}(v \to r^{\ast}) + \epsilon}
+$$
 
-* **Tier 1 Reference Baselines:** $\gamma_{\text{depth}} = 0.01$, $\theta_{\text{neg\_max}} = 0.80$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$, $\epsilon = 10^{-12}$.
+* **Tier 1 Reference Baselines:** $\gamma_{\text{depth}} = 0.01$, $\theta_{\text{neg-max}} = 0.80$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$, $\epsilon = 10^{-12}$.
 
 ##### 3.6 Satori ZKP Shield Constraint Relation ($\mathcal{R}_{\text{Lineage}}$)
-*(Note: $\text{Commit}$ instantiates $\text{Poseidon}$ inside the arithmetic ZKP circuit.)*
 
-$$\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit\_Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}$$
+*(Note: `Commit` instantiates `Poseidon` inside the arithmetic ZKP circuit.)*
+
+$$
+\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit-Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}
+$$
 
 ---
 
 #### 4. Two-Tier Specification Boundary (Tier 1 vs. Tier 2)
 
-| Component | Tier 1 (Public / MIT License) | Tier 2 (`[Foundry Core / Proprietary Calibration]`) |
+| Component | Tier 1 (Public / MIT License) | Tier 2 (Foundry Core Calibration) |
 | :--- | :--- | :--- |
 | **Mathematical Skeleton** | Complete variable relations, boundary clamps, and invariants (Equations 3.1–3.6). | None (100% of structural equations reside in Tier 1). |
-| **Attenuation & Caps** | Reference baseline constants ($\gamma_{\text{depth}} = 0.01$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{neg\_max}} = 0.80$). | Sector-calibrated non-linear decay curves (pharma, semiconductors, software). |
-| **Causal Delta Gate** | Static baseline threshold ($\theta_{\text{causal}} = 0.15$). | Adversarial embedding margins and anti-spam feature extraction weights. |
-| **Privacy & Collusion** | ZKP circuit public I/O constraints ($\mathcal{R}_{\text{Lineage}}$). | Temporal chaffing epoch schedules, dummy-proof distributions, canary trap rates. |
+| **Attenuation & Caps** | Reference baseline constants (&gamma;<sub>depth</sub> = 0.01, &delta;<sub>dag</sub> = 0.30, &theta;<sub>neg-max</sub> = 0.80). | Sector-calibrated non-linear decay curves (pharma, semiconductors, software). |
+| **Causal Delta Gate** | Static baseline threshold (&theta;<sub>causal</sub> = 0.15). | Adversarial embedding margins and anti-spam feature extraction weights. |
+| **Privacy & Collusion** | ZKP circuit public I/O constraints (<i>R</i><sub>Lineage</sub>). | Temporal chaffing epoch schedules, dummy-proof distributions, canary trap rates. |
