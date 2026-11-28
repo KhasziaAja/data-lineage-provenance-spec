@@ -18,7 +18,7 @@ Every artifact anchored in the ledger is represented as an immutable vertex $r \
 
 * **Root Anchor Node ($\mathcal{P}(r) = \emptyset$):** Primary empirical observations, hardware-attested telemetry logs, or foundational prior-art disclosures with no upstream DAG parents.
 * **Derivative Node ($\mathcal{P}(r) \neq \emptyset$):** Patent claims (dependent or independent), experimental iterations, negative failure logs, or distilled datasets derived from one or more parent vertices $\{P_1, \dots, P_n\}$.
-* **Commercial / Egress Terminal Node ($r^*$):** Downstream commercial products, licensed patent bundles, or curated AI training feeds triggering royalty attribution or purity verification queries.
+* **Commercial / Egress Terminal Node ($r^{\ast}$):** Downstream commercial products, licensed patent bundles, or curated AI training feeds triggering royalty attribution or purity verification queries.
 
 ##### 1.2 Deterministic Node Digest & Acyclicity Invariant
 To guarantee order-independent cryptographic binding across multi-parent merges, parent digests are lexicographically sorted prior to hashing:
@@ -58,7 +58,7 @@ The non-interactive zero-knowledge proof $\Pi_{\text{zkp}}(r)$ attests that the 
 
 1. **Derivative Commitment Preimage:** $\text{Poseidon}(X_r, \rho_r) = C_{\text{payload}}(r)$.
 2. **Parent Commitment Preimages:** $\forall p \in \mathcal{P}(r),\; \text{Poseidon}(X_p, \rho_p) = C_{\text{payload}}(p)$.
-3. **Intrinsic Audit Gate:** $\text{Audit\_Score}(X_r) \ge \theta_{\text{audit}}$ (verifying structural formatting, noise distribution compliance, or hardware signature attestation inside the circuit).
+3. **Intrinsic Audit Gate:** $\text{Audit-Score}(X_r) \ge \theta_{\text{audit}}$ (verifying structural formatting, noise distribution compliance, or hardware signature attestation inside the circuit).
 4. **Non-Trivial Causal Delta ($\Delta_{\text{causal}}$):** $\Delta_{\text{causal}}(\{X_p\}_{p \in \mathcal{P}(r)} \to X_r) > \theta_{\text{causal}}$, preventing zero-effort copy-paste wrapper nodes from claiming attribution.
 5. **Weakest-Link Tier Enforcement:** $\text{Tier}_{\text{eff}}(r) = \max\left(\text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p)\right)$.
 
