@@ -95,26 +95,35 @@ $$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^
 
 ##### 3.5 多経路ロイヤリティ分配と因果デルタ防衛ゲート
 
-$$R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg\_max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^*)} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}$$
+$$
+R_{\text{neg}} = R_{\text{total}} \cdot \min\left( \theta_{\text{neg-max}},\; \sum_{i \in \mathcal{V}_{\text{neg}}(r^{\ast})} w_i \cdot \text{BRS}_i \cdot T_{\text{hash}, i} \right), \qquad R_{\text{pos}} = R_{\text{total}} - R_{\text{neg}}
+$$
 
-$$\tilde{W}(u \to r^*) = \sum_{\pi \in \text{Paths}(u \to r^*)} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)$$
+$$
+\tilde{W}(u \to r^{\ast}) = \sum_{\pi \in \text{Paths}(u \to r^{\ast})} \left( \prod_{e \in \pi} \alpha_e \right) \cdot (1 - \delta_{\text{dag}})^{|\pi| - 1} \cdot \mathbb{I}\left( \Delta_{\text{causal}}(\pi) > \theta_{\text{causal}} \right)
+$$
 
-$$W(u \to r^*) = \frac{\tilde{W}(u \to r^*)}{\sum_{v \in \text{Anc}(r^*)} \tilde{W}(v \to r^*) + \epsilon}$$
+$$
+W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\ast})} \tilde{W}(v \to r^{\ast}) + \epsilon}
+$$
 
-* **Tier 1 参照基準値：** $\gamma_{\text{depth}} = 0.01$, $\theta_{\text{neg\_max}} = 0.80$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$, $\epsilon = 10^{-12}$。
+* **Tier 1 参照基準値：** $\gamma_{\text{depth}} = 0.01$, $\theta_{\text{neg-max}} = 0.80$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$, $\epsilon = 10^{-12}$。
 
 ##### 3.6 Satori ZKP秘匿シールド制約関係式（$\mathcal{R}_{\text{Lineage}}$）
-*(※注記：算術ZKP回路内部において $\text{Commit}$ は $\text{Poseidon}$ ハッシュとして実装される。)*
 
-$$\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit\_Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}$$
+*(※注記：算術ZKP回路内部において `Commit` は `Poseidon` ハッシュとして実装される。)*
+
+$$
+\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit-Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}
+$$
 
 ---
 
 #### 4. 二層仕様境界（Tier 1 vs. Tier 2）
 
-| コンポーネント | Tier 1（公開 / MIT License） | Tier 2（`[Foundry Core / Proprietary Calibration]`） |
+| コンポーネント | Tier 1（公開 / MIT License） | Tier 2（Foundry Core 校正領域） |
 | :--- | :--- | :--- |
 | **数理構造骨格** | すべての変数関係式、境界クランプ、不変条件（式 3.1 〜 3.6）。 | 該当なし（構造方程式は100% Tier 1 に公開）。 |
-| **減衰定数・上限キャップ** | 参照基準値（$\gamma_{\text{depth}} = 0.01$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{neg\_max}} = 0.80$）。 | 産業セクター別（創薬・半導体・ソフトウェア）の非線形減衰曲線。 |
-| **因果デルタゲート** | 静的参照閾値（$\theta_{\text{causal}} = 0.15$）。 | 敵対的埋め込みマージンおよび反スパム特徴量抽出重み。 |
-| **秘匿性・共謀検知** | ZKP回路の公開I/O制約式（$\mathcal{R}_{\text{Lineage}}$）。 | 時間遅延ミキシングのエポック計画、ダミー証明分布、カナリアトラップ混入率。 |
+| **減衰定数・上限キャップ** | 参照基準値（&gamma;<sub>depth</sub> = 0.01, &delta;<sub>dag</sub> = 0.30, &theta;<sub>neg-max</sub> = 0.80）。 | 産業セクター別（創薬・半導体・ソフトウェア）の非線形減衰曲線。 |
+| **因果デルタゲート** | 静的参照閾値（&theta;<sub>causal</sub> = 0.15）。 | 敵対的埋め込みマージンおよび反スパム特徴量抽出重み。 |
+| **秘匿性・共謀検知** | ZKP回路の公開I/O制約式（<i>R</i><sub>Lineage</sub>）。 | 時間遅延ミキシングのエポック計画、ダミー証明分布、カナリアトラップ混入率。 |
