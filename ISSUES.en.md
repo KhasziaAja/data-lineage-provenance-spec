@@ -3,7 +3,7 @@
 [*日本語版 (ISSUES.ja.md)*](./ISSUES.ja.md)
 
 **Document ID:** DLPS-ISSUES-01  
-**Status:** Open Call for Research & Contributions (Public Tier 1 Specification)  
+**Status:** Open Call for Research & Contributions (Public Specification)  
 **License:** MIT License  
 **Contribution Policy:** Pull requests addressing formal proofs, SNARK circuit implementations, AST/XML claim parsers, or differential privacy bounds are welcomed. Do not submit proprietary calibration curves or temporal chaffing distributions.
 
@@ -13,9 +13,9 @@ This document catalogs the ten primary unresolved cryptographic, graph-theoretic
 
 #### Layer A: Cryptography, Zero-Knowledge Proofs & Privacy
 
-##### Issue #01: $O(1)$ Recursive SNARK State-Folding for Lazy Tier Evaluation
-* **Context & Bottleneck:** Under `Patch-DL-04` (Lazy Tier Evaluation), resolving $\text{Tier}_{\text{eff}}(r, t)$ and verifying $\max_{u \in \text{Anc}(r)} \text{Rev}(u, t) = 0$ at read time requires traversing ancestor chains that may span thousands of hops in mature patent trees or iterative R&D graphs.
-* **Objective:** Design a recursive SNARK / folding circuit (e.g., Nova, SuperNova, or Protostar) that maintains an incremental, $O(1)$-verifiable state commitment attesting that all upstream ancestors in $\text{Anc}(r)$ remain unrevoked and satisfy $\text{Tier}_{\text{state}}(u, t) \le k$.
+##### Issue #01: $O(1)$ Recursive SNARK State-Folding for Lazy Assurance-Level Evaluation
+* **Context & Bottleneck:** Under `Patch-DL-04` (Lazy Assurance-Level Evaluation), resolving $\text{Assurance}_{\text{eff}}(r, t)$ and verifying $\max_{u \in \text{Anc}(r)} \text{Rev}(u, t) = 0$ at read time requires traversing ancestor chains that may span thousands of hops in mature patent trees or iterative R&D graphs.
+* **Objective:** Design a recursive SNARK / folding circuit (e.g., Nova, SuperNova, or Protostar) that maintains an incremental, $O(1)$-verifiable state commitment attesting that all upstream ancestors in $\text{Anc}(r)$ remain unrevoked and satisfy $\text{Assurance}_{\text{state}}(u, t) \le k$.
 
 ##### Issue #02: Formal Graph Differential Privacy (Graph-DP) Bounds Against Topology De-Anonymization
 * **Context & Bottleneck:** Even when raw payloads $X_r$ are hidden behind **Satori ZKP Shield** (`Patch-DL-03`) and pairwise royalty links are masked via **Stealth Cumulative Payout** (`Patch-DL-05`), adversaries may analyze public DAG degree distributions (in-degree / out-degree motifs) and post-chaffing arrival timestamps to infer institutional identity or R&D trajectory.
@@ -46,7 +46,7 @@ This document catalogs the ten primary unresolved cryptographic, graph-theoretic
 #### Layer C: Cross-Standard Interoperability, Legal Compliance & Distributed Systems
 
 ##### Issue #06: Sub-Second Bidirectional CRL/OCSP Revocation Bridge for C2PA & W3C VC
-* **Context & Bottleneck:** When external credentials signed under **C2PA** or **W3C Verifiable Credentials** are ingested as Tier 3 root anchors, upstream certificate revocations must propagate rapidly into the DLPS Merkle-DAG.
+* **Context & Bottleneck:** When external credentials signed under **C2PA** or **W3C Verifiable Credentials** are ingested as Assurance Level C root anchors, upstream certificate revocations must propagate rapidly into the DLPS Merkle-DAG.
 * **Objective:** Specify a deterministic cryptographic relay and timestamped inclusion proof adapter translating external X.509 CRL / OCSP / `StatusList2021` updates into `rev_code` state transitions.
 
 ##### Issue #07: Cross-Jurisdictional GDPR Anonymization Adequacy Post-Cryptographic Shredding

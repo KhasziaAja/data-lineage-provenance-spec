@@ -34,9 +34,9 @@
 ┌───────────────────────────────────────────────────────────────────────────────────┐
 │                 DATA LINEAGE & PROVENANCE LEDGER (DLPS-SPEC-01)                   │
 │                                                                                   │
-│  1. Merkle-DAG バインディング & 最小信頼ゲート (Patch-DL-01 & 遅延評価ティア解決)  │
+│  1. Merkle-DAG バインディング & 最小信頼ゲート (Patch-DL-01 & 遅延評価保証等級解決)  │
 │     ├─ コンテンツ指向ノードID: H(C_payload || Sort(Parent_IDs) || Meta)            │
-│     └─ 実効ランク上限拘束: Tier_eff(r,t) = max(Tier_proc(r), max Tier_state(u,t))│
+│     └─ 実効ランク上限拘束: Assurance_eff(r,t) = max(Assurance_proc(r), max Assurance_state(u,t))│
 │                                                                                   │
 │  2. Satori ZKP秘匿シールド & コミットメント不変凍結 (Patch-DL-03)                 │
 │     ├─ X_r を開示せず派生を証明する狙い[仮説](#08)                                   │
@@ -65,7 +65,7 @@
 * **因果・派生血統記録[データ構造としては定義済み；稼働する台帳としては仮説]：** R&Dログ、特許請求項（クレーム）、学術成果物をコンテンツ指向ノードとして追記専用の再帰的Merkle-DAGに登録し、親ハッシュ集合 $\{P_1, \dots, P_n\}$ へ暗号学的に結合する。台帳運営主体／検証者集合、時刻の出所、アンカーの優先権効果は本書では未規定であり（オフライン因果順序：`ISSUES.ja.md` Issue #09）、「不変」および優先権に関する主張はその未規定の基盤を条件とする。
 * **ゼロ知識来歴証明（Satori ZKP Shield）[仮説][未実装]：** 生ペイロードや未公開の営業秘密を検証者へ開示することなく、正当な上流ノードからの因果的派生および監査ゲート通過を証明することを意図する。定義上、関係式は証明者が親ペイロード／ブラインディング因子を保持することを要求し、`Audit-Score` と $\Delta_{\text{causal}}$ は操作的に未定義であり、軽量な回路内 $\Delta_{\text{causal}}$ 検証は未解決である（`ISSUES.ja.md` Issue #08「Lightweight In-Circuit Semantic Causal Delta Verification」）。
 * **最小信頼継承則と遡及的純度執行[規則としては定義済み；システム性質としては仮説]：** 全祖先の中で最も低い保証ランクによって子孫の実効保証ランクの上限を拘束し、上流の隔離・失効シグナルの全子孫への伝播を定義する。ただし祖先集合の完全性と、誰が失効権限を持つか（申立者ステーキング／紛争解決は未解決：`ISSUES.ja.md` Issue #05）を条件とする。$O(1)$ 折り畳み回路なしの深い祖先に対するクエリ時解決も未解決である（Issue #01）。
-* **非同期ティア昇格（Asynchronous Tier Promotion）[状態規則としては定義済み；仮説]：** 初期段階のドラフト（Tier 3）について、元のDAGノード識別子を変更することなく、事後的な査読や物理監査の完了によって上位保証ランク（Tier 2 / Tier 1）へ昇格させる。`EvalTier`（監査証明からティアへの写像）は未定義であり、降格／有効期限の経路も未規定であるため、昇格の健全性は条件付きである。
+* **非同期保証等級昇格（Asynchronous Assurance-Level Promotion）[状態規則としては定義済み；仮説]：** 初期段階のドラフト（Assurance Level C）について、元のDAGノード識別子を変更することなく、事後的な査読や物理監査の完了によって上位保証ランク（Assurance Level B / Assurance Level A）へ昇格させる。`EvalAssurance`（監査証明から保証等級への写像）は未定義であり、降格／有効期限の経路も未規定であるため、昇格の健全性は条件付きである。
 * **DAGロイヤリティ分配[入力規定時の式としては定義済み；反シビルとしては仮説]：** 多経路DAG全体で正規化された貢献度重みを算出し、下流のライセンス収益を正の知財（特許・論文）と負の知財（検証済み失敗ログ）の双方へ配分する。質量保存は正規化重みの総量を拘束する[定義済み]が、それだけでは反シビル耐性は確立しない。エッジ重み $\alpha$ は提出者申告であり客観抽出は未解決のため（`ISSUES.ja.md` Issue #03「Patent Claim-Tree Dependency & Causal Weight Extractor」）、ダミー／自己所有の中間ノードによる取り分捕捉は正規化だけでは排除されない。負／正の知財キャップの均衡は[要実証]である（Issue #04）。
 * **暗号化シュレッディング互換性[仮説]：** オンチェーンのMerkle-DAGハッシュ整合性を破壊することなく、オフチェーン復号鍵の破棄によってGDPR「忘れられる権利」および営業秘密抹消要請への対応を意図した、シュレッディング互換の構造を提供する。残存するコミットメント／グラフメタデータが法定消去やEDPB匿名化基準を満たすかは未検証であり（`ISSUES.ja.md` Issue #07「Cross-Jurisdictional GDPR Anonymization Adequacy Post-Cryptographic Shredding」）、これは構造的互換性であって法的適合の確立ではない。
 
@@ -81,9 +81,9 @@
 
 | 境界面 | プロトコル側の責任領域（内側） | 外部システムの責任領域（外側） | 接続インターフェース規格 |
 | :--- | :--- | :--- | :--- |
-| **1. 上流摂取境界** | レシート検証、Merkle-DAGノード結合、親ハッシュ連鎖検証、非同期ティア昇格管理。 | 物理センサーの改ざん防止、生データ浄化監査、特許XML/LaTeXの構文パース自体。 | 署名済み来歴レシート & 摂取スキーマ |
+| **1. 上流摂取境界** | レシート検証、Merkle-DAGノード結合、親ハッシュ連鎖検証、非同期保証等級昇格管理。 | 物理センサーの改ざん防止、生データ浄化監査、特許XML/LaTeXの構文パース自体。 | 署名済み来歴レシート & 摂取スキーマ |
 | **2. 知財・分配清算境界** | 多経路DAG走査、正規化貢献度重み算出、ステルス累積清算証明の発行。 | 法定通貨・スマートコントラクトでの資金移動、税務源泉徴収、破産法上の担保権裁定。 | `RoyaltySplitReceipt` (JSON / Protobuf) |
-| **3. 公開規格・秘匿コア境界** | **Tier 1（公開）：** DAGスキーマ、最小信頼継承則、ZKP回路I/O、C2PA/W3C VC結合仕様。 | **Tier 2（秘匿）：** 時間遅延ミキシング分布、カナリアトラップ混入率、ドメイン別減衰曲線。 | Lineage Query & ZKP Verifier Interface |
+| **3. 公開規格・秘匿コア境界** | **Public（公開）：** DAGスキーマ、最小信頼継承則、ZKP回路I/O、C2PA/W3C VC結合仕様。 | **Foundry Core（秘匿）：** 時間遅延ミキシング分布、カナリアトラップ混入率、ドメイン別減衰曲線。 | Lineage Query & ZKP Verifier Interface |
 | **4. 下流・外部標準境界** | 推移的純度算出、遡及的汚染フラグ伝播、外部CRL/OCSP失効状態の翻訳。 | 下流ML学習重みの適用、外部C2PA/W3C認証局自体の鍵管理・運用。 | `GET /v1/lineage/{id}/purity` & C2PA/VC Bridge |
 
 ---
@@ -95,14 +95,14 @@
 * **Patch-DL-01 — 対数減衰フロアクランプ（Logarithmic Purity Floor Clamp）：** 単純な乗算累積（100世代の正当な研究系譜の純度をゼロへ崩壊させるバグ）を廃止し、最弱祖先ノードの最小値クランプに緩やかな対数深さ係数を組み合わせる方式へ置換。
 * **Patch-DL-02 — 親エッジ正規化・確率質量保存則（Normalized Edge-Mass Conservation）[定義済み]：** 全ノードにおいて親エッジ重みの総和 $\sum_{x \in \mathcal{P}(y)} \alpha_{x \to y} = 1$ を強制することで貢献度フローを吸収マルコフ連鎖と一致させ、経路増殖だけでは正規化質量の総量を水増しできないようにする。これは質量を拘束するものであり、$\alpha$ が自己申告である場合にダミー／自己所有の中間ノードによる取り分捕捉を防ぐものではない[仮説]（`ISSUES.ja.md` Issue #03）。
 * **Patch-DL-03 — コミットメント不変・証明凍結プロトコル（Commitment-Immutable Proof Freezing）[仮説]：** ノード登録時にペイロードコミットメント $C_{\text{payload}}(p)$ と初期ZKP証明をオンチェーン凍結し、オフチェーン復号鍵を破棄した後も凍結コミットメントに対する子孫検証を継続できるよう設計する。残存コミットメントのGDPR上の法的十分性は未検証であり（`ISSUES.ja.md` Issue #07）、ZKP関係式自体も完全には[未実装]である（Issue #08）。
-* **Patch-DL-04 — 遅延評価型ティア解決（Lazy Tier Evaluation）[評価規則としては定義済み；コスト／レイテンシについては仮説]：** 上流ノードのティア昇格時に全子孫ツリーを即時書き換えるのではなく、クエリ評価時に祖先パス上の現在ランクを動的解決することで、昇格時の書き込み増幅を回避する。即時反映や $O(1)$ 伝播を保証するものではない。読み取り時の祖先走査コストと再帰的SNARK状態折り畳み回路は未解決である（`ISSUES.ja.md` Issue #01「$O(1)$ Recursive SNARK State-Folding for Lazy Tier Evaluation」）。
+* **Patch-DL-04 — 遅延評価型保証等級解決（Lazy Assurance-Level Evaluation）[評価規則としては定義済み；コスト／レイテンシについては仮説]：** 上流ノードの保証等級昇格時に全子孫ツリーを即時書き換えるのではなく、クエリ評価時に祖先パス上の現在ランクを動的解決することで、昇格時の書き込み増幅を回避する。即時反映や $O(1)$ 伝播を保証するものではない。読み取り時の祖先走査コストと再帰的SNARK状態折り畳み回路は未解決である（`ISSUES.ja.md` Issue #01「$O(1)$ Recursive SNARK State-Folding for Lazy Assurance-Level Evaluation」）。
 * **Patch-DL-05 — ステルス・プールド清算回路（Stealth Cumulative Payout）[仮説][未実装]：** ロイヤリティ分配計算をエポック単位のZK-Rollup内で集約し、受取人ごとの累積ゼロ知識清算証明のみを出力することで、公開分配比率から極秘のR&D依存グラフを逆算されるリスクの遮断を意図する。トポロジー匿名性剥離に対する形式的グラフ差分プライバシー境界は未解決であり（`ISSUES.ja.md` Issue #02）、逆算耐性は確立していない。
 
 ---
 
-#### 5. コア数理構造骨格（Tier 1 公開仕様）
+#### 5. コア数理構造骨格（Public 公開仕様）
 
-*(※以下は公開される構造方程式および参照基準値である。ドメイン固有の校正曲線および敵対的ミキシング分布は Tier 2 Foundry Core 校正領域に隔離される。)*
+*(※以下は公開される構造方程式および参照基準値である。ドメイン固有の校正曲線および敵対的ミキシング分布は Foundry Core 校正領域に隔離される。)*
 
 ##### 5.1 コンテンツ指向 Merkle-DAG ノード結合
 
@@ -114,12 +114,12 @@ $$
 
 厳密な因果的非巡回不変条件 $\forall p \in \mathcal{P}(r),\; t_{\text{issue}}(r) > t_{\text{issue}}(p)$ を満たす必要がある。
 
-##### 5.2 最小信頼継承則と遅延評価ティア解決（Patch-DL-04）
+##### 5.2 最小信頼継承則と遅延評価保証等級解決（Patch-DL-04）
 
-保証ランクは $\{1, 2, 3\}$ で順序付けられ、$1$ が最高保証を示す。クエリ評価時刻 $t$ における実効ランク：
+保証等級は Assurance Level A（最強）／B／C（最弱）であり、下式では数値 $\{1, 2, 3\}$（$1$ = A、$2$ = B、$3$ = C）で符号化するため、$\max$ は最も弱い（最低の）等級を選択する。すなわち全体の有効等級は最も弱いリンクに引き下げられる。クエリ評価時刻 $t$ における実効保証等級：
 
 $$
-\text{Tier}_{\text{eff}}(r, t) = \begin{cases} \text{Tier}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Tier}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Tier}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
+\text{Assurance}_{\text{eff}}(r, t) = \begin{cases} \text{Assurance}_{\text{state}}(r, t) & \text{if } \mathcal{P}(r) = \emptyset \\ \max\left( \text{Assurance}_{\text{state}}(r, t),\; \max_{u \in \text{Anc}(r)} \text{Assurance}_{\text{state}}(u, t) \right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
 $$
 
 ##### 5.3 推移的純度および汚染伝播方程式（Patch-DL-01）
@@ -136,12 +136,12 @@ $$
 ここで $\rho_{\text{self}}(r) \in [0, 1]$ は、ノード $r$ 自身のペイロードに固有の合成汚染率であり、親とは独立に評価される。ルートノード（$\mathcal{P}(r) = \emptyset$）は親から汚染を継承しないため、その率はちょうど $\rho_{\text{self}}(r)$ である。空集合に対する和を非ルート側の式に代入してはならない（代入すると全ての一次記録で $\rho_{\text{syn}} = 1$ になる）。**要判断：** $\rho_{\text{self}}(r)$ の測定・証明方法（評価主体、測定手法、ノードコミットメントへの束縛）は本仕様では未定義であり、本定義はデフォルト値を一切含意しない。
 
 
-##### 5.4 非同期ティア昇格の状態遷移
+##### 5.4 非同期保証等級昇格の状態遷移
 
-ノード識別子 $\text{ID}(r)$ を不変のまま維持し、事後監査証明 $\Pi_{\text{audit}}(r, t)$ による単調上位昇格（$3 \to 2 \to 1$）のみを許可する：
+ノード識別子 $\text{ID}(r)$ を不変のまま維持し、事後監査証明 $\Pi_{\text{audit}}(r, t)$ による単調上位昇格（$3 \to 2 \to 1$、すなわち Assurance Level C $\to$ B $\to$ A）のみを許可する：
 
 $$
-\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)
+\text{Assurance}_{\text{state}}(r, t) = \min\left( \text{Assurance}_{\text{state}}(r, t^-),\; \text{EvalAssurance}\left(\Pi_{\text{audit}}(r, t)\right) \right)
 $$
 
 ##### 5.5 DAG ロイヤリティ分配と帰属重み（Patch-DL-02）[式としては定義済み；反シビルとしては仮説]
@@ -164,27 +164,27 @@ W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\
 $$
 
 ##### 5.6 Satori ZKP秘匿シールド制約関係式（$\mathcal{R}_{\text{Lineage}}$）[仮説][未実装]
-本関係式における `Audit-Score`、$\Delta_{\text{causal}}$、およびティア入力は操作的に未定義であり、回路内 $\Delta_{\text{causal}}$ 評価は未解決であり（`ISSUES.ja.md` Issue #08）、関係式は証明者が親ペイロード $\{X_p, \rho_p\}$ を保持することを要求する。したがって「上流の秘密を見ずに派生を証明する」ことは本関係式だけでは確立しない。
+本関係式における `Audit-Score`、$\Delta_{\text{causal}}$、および保証等級入力は操作的に未定義であり、回路内 $\Delta_{\text{causal}}$ 評価は未解決であり（`ISSUES.ja.md` Issue #08）、関係式は証明者が親ペイロード $\{X_p, \rho_p\}$ を保持することを要求する。したがって「上流の秘密を見ずに派生を証明する」ことは本関係式だけでは確立しない。
 
 *(※注記：算術ZKP回路内部において `Commit` は `Poseidon` ハッシュとして実装される。)*
 
 $$
-\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit-Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Tier}_{\text{eff}}(r) = \max\left( \text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p) \right) \end{cases}
+\exists \left( X_r,\; \rho_r,\; \{X_p, \rho_p\}_{p \in \mathcal{P}(r)} \right) \quad \text{s.t.} \quad \begin{cases} \text{Commit}(X_r, \rho_r) = C_{\text{payload}}(r) \\ \forall p \in \mathcal{P}(r),\; \text{Commit}(X_p, \rho_p) = C_{\text{payload}}(p) \\ \text{Audit-Score}(X_r) \ge \theta_{\text{audit}} \\ \Delta_{\text{causal}}\left( \{X_p\}_{p \in \mathcal{P}(r)} \to X_r \right) > \theta_{\text{causal}} \\ \text{Assurance}_{\text{eff}}(r) = \max\left( \text{Assurance}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Assurance}_{\text{eff}}(p) \right) \end{cases}
 $$
 
 ---
 
 #### 6. リポジトリ構成（二層アーキテクチャ）
 
-* **Tier 1 — 公開プロトコル仕様（本リポジトリ / MIT License）：**
+* **Public — 公開プロトコル仕様（本リポジトリ / MIT License）：**
   * [README.md](./README.md) / [README.ja.md](./README.ja.md): プロトコル概要、全体アーキテクチャ図、スコープ境界、防衛パッチ、コア数理骨格。
-  * [docs/01_architecture.en.md](./docs/01_architecture.en.md) / [docs/01_architecture.ja.md](./docs/01_architecture.ja.md): システム境界詳細、脅威モデル、Patch-DL-01〜05 の数理導出、Tier 1 / Tier 2 分離マトリクス。
-  * [docs/02_dag_zkp_protocol.en.md](./docs/02_dag_zkp_protocol.en.md) / [docs/02_dag_zkp_protocol.ja.md](./docs/02_dag_zkp_protocol.ja.md): 再帰的Merkle-DAG状態遷移、Satori ZKP回路I/O、非同期ティア昇格ルール、暗号化シュレッディング（GDPR）、C2PA/W3C VC ブリッジ仕様。
+  * [docs/01_architecture.en.md](./docs/01_architecture.en.md) / [docs/01_architecture.ja.md](./docs/01_architecture.ja.md): システム境界詳細、脅威モデル、Patch-DL-01〜05 の数理導出、Public / Foundry Core 分離マトリクス。
+  * [docs/02_dag_zkp_protocol.en.md](./docs/02_dag_zkp_protocol.en.md) / [docs/02_dag_zkp_protocol.ja.md](./docs/02_dag_zkp_protocol.ja.md): 再帰的Merkle-DAG状態遷移、Satori ZKP回路I/O、非同期保証等級昇格ルール、暗号化シュレッディング（GDPR）、C2PA/W3C VC ブリッジ仕様。
   * [docs/03_schema_royalty.en.md](./docs/03_schema_royalty.en.md) / [docs/03_schema_royalty.ja.md](./docs/03_schema_royalty.ja.md): 標準JSONスキーマ（`LineageNode`, `RoyaltySplitReceipt`）、Lineage Query / ZKP Verifier API仕様、ステルス・プールド清算プロトコル。
   * [ISSUES.en.md](./ISSUES.en.md) / [ISSUES.ja.md](./ISSUES.ja.md): 未解決の暗号学・グラフ理論・知財法務・分散システム研究課題（Issue #01 〜 Issue #10）。
   * [SECURITY.en.md](./SECURITY.en.md) / [SECURITY.ja.md](./SECURITY.ja.md): 脆弱性報告ポリシー、二層境界ガバナンス、機関向け校正アクセス窓口。
   * [LICENSE](./LICENSE): MIT License 標準テキスト。
-* **Tier 2 — Foundry Core 校正領域（非公開 / プロプライエタリ）：**
+* **Foundry Core — 校正領域（非公開 / プロプライエタリ）：**
   * ドメイン固有のDAG減衰曲線、時間遅延ミキシングのエポック計画とダミー証明確率分布、カナリアトラップ抽出率、およびルートアンカー署名インフラ。
 
 ---

@@ -3,7 +3,7 @@
 [*English Version (ISSUES.en.md)*](./ISSUES.en.md)
 
 **ドキュメントID:** DLPS-ISSUES-01  
-**ステータス:** Open Call for Research & Contributions (Public Tier 1 仕様)  
+**ステータス:** Open Call for Research & Contributions (Public 仕様)  
 **ライセンス:** MIT License  
 **コントリビューション方針:** 形式証明、SNARK回路実装、AST/XMLクレームパーサー、または差分プライバシー境界に関する Pull Request を歓迎する。非公開の校正曲線や時間遅延ミキシング分布は提出しないこと。
 
@@ -13,9 +13,9 @@
 
 #### レイヤー A：暗号学・ゼロ知識証明・プライバシー
 
-##### Issue #01：遅延評価型ティア解決（Lazy Tier Evaluation）のための $O(1)$ 再帰的SNARK状態フォールディング
-* **背景とボトルネック：** `Patch-DL-04`（遅延評価型ティア解決）の下では、読み取り時に $\text{Tier}_{\text{eff}}(r, t)$ を解決し、かつ $\max_{u \in \text{Anc}(r)} \text{Rev}(u, t) = 0$ を検証するために、成熟した特許ツリーや反復R&Dグラフにおいて数千ホップにおよぶ祖先チェーンを走査する必要がある。
-* **目標：** $\text{Anc}(r)$ 内の全上流祖先が未失効であり、かつ $\text{Tier}_{\text{state}}(u, t) \le k$ を満たしていることを $O(1)$ で検証可能なインクリメンタル状態コミットメントを維持する、再帰的SNARK／フォールディング回路（Nova, SuperNova, Protostar 等）を設計すること。
+##### Issue #01：遅延評価型保証等級解決（Lazy Assurance-Level Evaluation）のための $O(1)$ 再帰的SNARK状態フォールディング
+* **背景とボトルネック：** `Patch-DL-04`（遅延評価型保証等級解決）の下では、読み取り時に $\text{Assurance}_{\text{eff}}(r, t)$ を解決し、かつ $\max_{u \in \text{Anc}(r)} \text{Rev}(u, t) = 0$ を検証するために、成熟した特許ツリーや反復R&Dグラフにおいて数千ホップにおよぶ祖先チェーンを走査する必要がある。
+* **目標：** $\text{Anc}(r)$ 内の全上流祖先が未失効であり、かつ $\text{Assurance}_{\text{state}}(u, t) \le k$ を満たしていることを $O(1)$ で検証可能なインクリメンタル状態コミットメントを維持する、再帰的SNARK／フォールディング回路（Nova, SuperNova, Protostar 等）を設計すること。
 
 ##### Issue #02：グラフ構造トポロジーからの匿名解除（De-Anonymization）に対する形式的なグラフ差分プライバシー（Graph-DP）境界
 * **背景とボトルネック：** 生ペイロード $X_r$ が **Satori ZKP秘匿シールド**（`Patch-DL-03`）によって隠蔽され、ペア単位のロイヤリティリンクが **ステルス・プールド清算回路**（`Patch-DL-05`）によって遮断されていても、攻撃者が公開DAGの次数分布（入次数・出次数モチーフ）や時間遅延ミキシング後の到着タイムスタンプを解析することで、研究機関やR&D軌跡を統計的に特定するリスクがある。
@@ -46,7 +46,7 @@
 #### レイヤー C：外部標準相互運用性・法規制適合・分散システム
 
 ##### Issue #06：C2PA および W3C VC 向けのサブ秒単位・双方向 CRL/OCSP 失効同期ブリッジ
-* **背景とボトルネック：** **C2PA** または **W3C Verifiable Credentials** の下で署名された外部クレデンシャルを Tier 3 ルートアンカーとして摂取した際、上流証明書の失効が DLPS Merkle-DAG へ迅速に伝播する必要がある。
+* **背景とボトルネック：** **C2PA** または **W3C Verifiable Credentials** の下で署名された外部クレデンシャルを Assurance Level C ルートアンカーとして摂取した際、上流証明書の失効が DLPS Merkle-DAG へ迅速に伝播する必要がある。
 * **目標：** 外部の X.509 CRL / OCSP / `StatusList2021` の更新を `rev_code` の状態遷移へと変換する、決定論的暗号リレーおよびタイムスタンプ付き包含証明アダプタを仕様化すること。
 
 ##### Issue #07：暗号化シュレッディング実行後の法域横断的 GDPR 匿名化適合性
