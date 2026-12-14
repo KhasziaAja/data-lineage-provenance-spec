@@ -1,10 +1,15 @@
 ### Data Lineage & Provenance Spec (DLPS-SPEC-01)
 
-**Cryptographic Causal Lineage, Privacy-Preserving Provenance, and Deterministic Royalty Attribution Standard for R&D, Intellectual Property, and Scientific Artifacts**
+**Cryptographic Causal Lineage, Privacy-Preserving Provenance, and Royalty Attribution Specification for R&D, Intellectual Property, and Scientific Artifacts** [Hypothesis]
+
+*(Deterministic allocation given fully specified inputs is [Defined] as a formula; whether the inputs — notably edge weights $\alpha$ — can be obtained objectively and resist Sybil/gaming is [Hypothesis], see `ISSUES.en.md` Issue #03.)*
 
 *Language / 言語:* ***English*** *|* *[日本語 (README.ja.md)](./README.ja.md)*
 
 *Engineering Note: Structural formulations, threat-model countermeasures, and mathematical boundary definitions in this specification were compiled with AI-assisted structural engineering.*
+
+> **Maturity tags:** [Defined] = defined in this specification (a definition, not an empirical or legal guarantee); [Hypothesis] = design hypothesis whose mechanism or security property is not yet established; [Not implemented] = no implementation or complete protocol is specified yet; [Needs empirical validation] = requires measurement, calibration, or legal/operational validation. Tags qualify confidence only and do not change the intended meaning of a claim. Where a tag cites `ISSUES.en.md`, read the claim as conditional until that issue is resolved.
+
 
 ---
 
@@ -16,7 +21,7 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 2. **The Transparency–Secrecy Dilemma:** Proving prior art or technical derivation traditionally requires disclosing raw trade secrets, experimental parameters, or unpublished manuscripts, exposing innovators to misappropriation before legal protection matures.
 3. **Provenance Laundering & Contamination:** Without cryptographic binding to upstream quality states, low-integrity or synthetic artifacts can be repackaged into derivative graphs, while upstream retractions or data falsifications fail to propagate downstream.
 
-**Data Lineage & Provenance Spec (DLPS-SPEC-01)** defines an append-only, content-addressed **Recursive Merkle-DAG** protocol coupled with **Satori ZKP Shield** proofs and **Normalized Edge-Mass Conservation** mathematics. It enables innovators to cryptographically anchor causal derivation without revealing underlying payloads, enforce strict weakest-link purity invariants, and compute deterministic, privacy-preserving royalty splits across multi-hop dependency graphs.
+**Data Lineage & Provenance Spec (DLPS-SPEC-01)** defines an append-only, content-addressed **Recursive Merkle-DAG** protocol coupled with **Satori ZKP Shield** proofs and **Normalized Edge-Mass Conservation** mathematics. It is designed to let innovators cryptographically anchor causal derivation without revealing underlying payloads to a verifier [Hypothesis] (the circuit relation as defined requires the prover to hold parent preimages, and in-circuit causal-delta evaluation is unresolved: `ISSUES.en.md` Issue #08), enforce weakest-link purity invariants [Defined] (as rules), and compute royalty splits across multi-hop dependency graphs [Defined] (as formulas given specified inputs; Hypothesis as an anti-Sybil, privacy-preserving system).
 
 ---
 
@@ -34,15 +39,15 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 │     └─ Caps Effective Rank: Tier_eff(r,t) = max(Tier_proc(r), max Tier_state(u,t))│
 │                                                                                   │
 │  2. Satori ZKP Shield & Commitment Freezing (Patch-DL-03)                         │
-│     ├─ Proves causal derivation & audit compliance without revealing payload X_r  │
-│     └─ Decouples off-chain key shredding (GDPR) from on-chain commitment C_payload│
+│     ├─ Aims to prove derivation without revealing X_r [Hypothesis] (#08)        │
+│     └─ Shredding-compatible structure; GDPR adequacy open (#07)                │
 │                                                                                   │
 │  3. Transitive Purity & Retroactive Contamination Propagation                     │
 │     └─ Propagates Quarantine / HardRevoked flags & logarithmic purity decay       │
 │                                                                                   │
 │  4. DAG Royalty Split & Stealth Epoch Settlement (Patch-DL-02 & Patch-DL-05)      │
 │     ├─ Normalized edge-mass conservation (Σ α_{x->y} = 1) + Causal Delta Gate     │
-│     └─ ZK-Rollup epoch aggregation preventing R&D dependency graph reconstruction │
+│     └─ ZK-Rollup aggregation; graph-reconstruction resistance open (#02)         │
 └─────────────────────────────────────────┬─────────────────────────────────────────┘
                                           │
           ┌───────────────────────────────┼───────────────────────────────┐
@@ -57,19 +62,19 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 
 ##### 3.1 In-Scope (What This Specification Does)
 
-* **Immutable Causal & Derivative Lineage:** Anchors R&D logs, patent claims, and scientific artifacts as content-addressed nodes in an append-only Recursive Merkle-DAG bound to parent hash sets $\{P_1, \dots, P_n\}$.
-* **Zero-Knowledge Provenance Proofs:** Proves valid causal derivation and audit gate compliance via Satori ZKP Shield circuits without disclosing raw payloads or unpublished trade secrets.
-* **Weakest-Link & Retroactive Purity Enforcement:** Caps downstream effective assurance tiers by the weakest ancestor and propagates quarantine/revocation signals deterministically across all descendants.
-* **Asynchronous Tier Promotion:** Allows early-stage drafts (Tier 3) to advance to higher assurance ranks (Tier 2 / Tier 1) upon subsequent peer review or physical audit without altering their original DAG node identifiers.
-* **Deterministic DAG Royalty Attribution:** Computes normalized, anti-sybil contribution weights across multi-path DAGs to allocate downstream licensing fees to both positive IP (patents/papers) and negative IP (validated failure logs).
-* **Cryptographic Shredding Compatibility:** Supports GDPR right-to-erasure and trade-secret purge mandates via off-chain key destruction without breaking on-chain Merkle-DAG hash integrity.
+* **Causal & Derivative Lineage [Defined] (as a data structure; Hypothesis as a deployed ledger):** Anchors R&D logs, patent claims, and scientific artifacts as content-addressed nodes in an append-only Recursive Merkle-DAG bound to parent hash sets $\{P_1, \dots, P_n\}$. The ledger operator/validator set, timestamp source, and priority effect of anchoring are not specified here (offline causal ordering: `ISSUES.en.md` Issue #09), so "immutable" and any priority claim are conditional on that unspecified substrate.
+* **Zero-Knowledge Provenance Proofs [Hypothesis] [Not implemented]:** Intended to prove valid causal derivation and audit gate compliance via Satori ZKP Shield circuits without disclosing raw payloads or unpublished trade secrets to the verifier. As defined, the relation requires the prover to possess parent payloads/blinding factors, `Audit-Score` and $\Delta_{\text{causal}}$ are not yet operationally defined, and lightweight in-circuit $\Delta_{\text{causal}}$ verification is unresolved (`ISSUES.en.md` Issue #08, "Lightweight In-Circuit Semantic Causal Delta Verification").
+* **Weakest-Link & Retroactive Purity Enforcement [Defined] (as rules; Hypothesis as a system property):** Caps downstream effective assurance tiers by the weakest ancestor and defines quarantine/revocation propagation across all descendants, conditional on complete ancestor sets and on who is authorized to revoke (challenger staking/dispute resolution unresolved: `ISSUES.en.md` Issue #05). Query-time resolution over deep ancestry without an $O(1)$ folding circuit is also unresolved (Issue #01).
+* **Asynchronous Tier Promotion [Defined] (as a state rule; Hypothesis):** Allows early-stage drafts (Tier 3) to advance to higher assurance ranks (Tier 2 / Tier 1) upon subsequent peer review or physical audit without altering their original DAG node identifiers. `EvalTier` (how an audit proof maps to a tier) is not yet defined, and no demotion/expiry path is specified, so promotion soundness is conditional.
+* **DAG Royalty Attribution [Defined] (as formulas given specified inputs; Hypothesis as anti-Sybil):** Computes normalized contribution weights across multi-path DAGs to allocate downstream licensing fees to both positive IP (patents/papers) and negative IP (validated failure logs). Mass conservation bounds total normalized weight [Defined], but it does not by itself establish anti-Sybil resistance: edge weights $\alpha$ are submitter-declared and objective extraction is unresolved (`ISSUES.en.md` Issue #03, "Patent Claim-Tree Dependency & Causal Weight Extractor"), so dummy/self-owned intermediates capturing share are not excluded by normalization alone. The negative/positive cap equilibrium is [Needs empirical validation] (Issue #04).
+* **Cryptographic Shredding Compatibility [Hypothesis]:** Provides a shredding-compatible structure intended to support GDPR right-to-erasure and trade-secret purge requests via off-chain key destruction without breaking on-chain Merkle-DAG hash integrity. Whether residual commitments/graph metadata satisfy statutory erasure or EDPB anonymization criteria is unverified (`ISSUES.en.md` Issue #07, "Cross-Jurisdictional GDPR Anonymization Adequacy Post-Cryptographic Shredding"); read this as structural compatibility, not established legal compliance.
 
 ##### 3.2 Out-of-Scope / Non-Goals (Structural Limitations)
 
 * **No Legal Patent Grant or Judicial Substitution:** Provides cryptographic proof of prior art and technical derivation, not statutory patentability examination or judicial infringement rulings.
 * **No Capture of Unregistered Off-Chain Agreements:** Cannot enforce or track bilateral contracts executed privately without cryptographic handover commitments on the DAG.
 * **No Automated Reconstruction of Unrecorded Tacit Knowledge:** Tracks recorded artifacts and claim dependencies; cannot infer undocumented human heuristics.
-* **No Fiat Bank Clawback Execution:** Issues deterministic attribution proofs and settlement receipts; does not execute statutory garnishment across traditional banking rails (e.g., SWIFT).
+* **No Fiat Bank Clawback Execution:** Issues attribution proofs and settlement receipts [Defined] (as formats); does not execute statutory garnishment across traditional banking rails (e.g., SWIFT). Fiat settlement and bankruptcy lien priority bridging are unresolved (`ISSUES.en.md` Issue #10).
 * **No Raw Binary Hosting:** Stores cryptographic digests, ZKP proofs, and content-addressable URIs—not multi-petabyte raw experimental datasets or full patent PDFs.
 
 ##### 3.3 Four System Boundaries
@@ -88,10 +93,10 @@ Modern research and development (R&D), patent prosecution, and scientific publis
 Adversarial modeling against mathematical collapse, economic gaming, and metadata reconstruction produced five structural countermeasures integrated into the core protocol:
 
 * **Patch-DL-01 — Logarithmic Purity Floor Clamp:** Replaces naive multiplicative purity decay (which collapses legitimate 100-generation lineages toward zero) with a bottleneck-minimum clamp modulated by a gentle logarithmic depth factor.
-* **Patch-DL-02 — Normalized Edge-Mass Conservation:** Enforces $\sum_{x \in \mathcal{P}(y)} \alpha_{x \to y} = 1$ at every node to align attribution flow with an absorbing Markov chain, preventing diamond-DAG path-proliferation attacks from inflating royalty shares.
-* **Patch-DL-03 — Commitment-Immutable Proof Freezing:** Freezes cryptographic payload commitments $C_{\text{payload}}(p)$ and initial ZKP proofs on-chain at registration, ensuring descendant ZKP verification remains valid even after off-chain decryption keys are destroyed for GDPR compliance.
-* **Patch-DL-04 — Lazy Tier Evaluation:** Resolves effective assurance ranks $\text{Tier}_{\text{eff}}(r, t)$ dynamically at query time rather than rewriting descendant trees on every upstream tier promotion, preventing write-amplification DoS while guaranteeing instant propagation.
-* **Patch-DL-05 — Stealth Cumulative Payout:** Aggregates royalty splits inside an epoch-level ZK-Rollup and emits only cumulative zero-knowledge settlement proofs per recipient, preventing competitors from reconstructing confidential R&D dependency graphs from public payout ratios.
+* **Patch-DL-02 — Normalized Edge-Mass Conservation [Defined]:** Enforces $\sum_{x \in \mathcal{P}(y)} \alpha_{x \to y} = 1$ at every node to align attribution flow with an absorbing Markov chain, so that path proliferation alone cannot inflate total normalized mass. This bounds mass; it does not by itself prevent share capture via dummy or self-owned intermediate nodes when $\alpha$ is self-declared [Hypothesis] (`ISSUES.en.md` Issue #03).
+* **Patch-DL-03 — Commitment-Immutable Proof Freezing [Hypothesis]:** Freezes cryptographic payload commitments $C_{\text{payload}}(p)$ and initial ZKP proofs on-chain at registration, designed so descendant verification against frozen commitments can continue after off-chain decryption keys are destroyed. Legal adequacy of the residual commitment under GDPR is unverified (`ISSUES.en.md` Issue #07), and the ZKP relation itself is [Not implemented] in full (Issue #08).
+* **Patch-DL-04 — Lazy Tier Evaluation [Defined] (as an evaluation rule; Hypothesis on cost/latency):** Resolves effective assurance ranks $\text{Tier}_{\text{eff}}(r, t)$ dynamically at query time rather than rewriting descendant trees on every upstream tier promotion, avoiding write amplification at promotion time. It does not guarantee instant or $O(1)$ propagation: read-time ancestor traversal cost and a recursive SNARK state-folding circuit are unresolved (`ISSUES.en.md` Issue #01, "$O(1)$ Recursive SNARK State-Folding for Lazy Tier Evaluation").
+* **Patch-DL-05 — Stealth Cumulative Payout [Hypothesis] [Not implemented]:** Aggregates royalty splits inside an epoch-level ZK-Rollup and emits only cumulative zero-knowledge settlement proofs per recipient, intended to prevent competitors from reconstructing confidential R&D dependency graphs from public payout ratios. Formal graph-differential-privacy bounds against topology de-anonymization are unresolved (`ISSUES.en.md` Issue #02), so reconstruction resistance is not established.
 
 ---
 
@@ -139,7 +144,8 @@ $$
 \text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)
 $$
 
-##### 5.5 DAG Royalty Split & Anti-Sybil Attribution (Patch-DL-02)
+##### 5.5 DAG Royalty Split & Attribution (Patch-DL-02) [Defined] (as formulas; Hypothesis as anti-Sybil)
+The formulas below are deterministic only given fully specified inputs. Several inputs are not yet defined in this specification — notably $w_i$, $\text{BRS}_i$, the objective determination of $\alpha_e$, and $\Delta_{\text{causal}}$ (see `ISSUES.en.md` Issues #03, #04, #08) — and which pool $W(u \to r^*)$ distributes and the terminal node's own share require clarification (要判断). Until then, read "deterministic allocation" as conditional, not implementable end-to-end from the public text alone. Reference constants below are unchanged; whether they are reference or normative values, and their calibration, is 要判断 / [Needs empirical validation].
 
 Total commercial royalty pool $R_{\text{total}}$ splits into Negative IP ($R_{\text{neg}}$) and Positive IP ($R_{\text{pos}}$) subject to reference cap $\theta_{\text{neg-max}} = 0.80$:
 
@@ -157,7 +163,8 @@ $$
 W(u \to r^{\ast}) = \frac{\tilde{W}(u \to r^{\ast})}{\sum_{v \in \text{Anc}(r^{\ast})} \tilde{W}(v \to r^{\ast}) + \epsilon}
 $$
 
-##### 5.6 Satori ZKP Shield Constraint Relation ($\mathcal{R}_{\text{Lineage}}$)
+##### 5.6 Satori ZKP Shield Constraint Relation ($\mathcal{R}_{\text{Lineage}}$) [Hypothesis] [Not implemented]
+`Audit-Score`, $\Delta_{\text{causal}}$, and `EvalTier`-adjacent tier inputs in this relation are not yet operationally defined, in-circuit $\Delta_{\text{causal}}$ evaluation is unresolved (`ISSUES.en.md` Issue #08), and the relation as written requires the prover to hold parent payloads $\{X_p, \rho_p\}$ — so "proving derivation without seeing upstream secrets" is not established by this relation alone.
 
 *(Note: `Commit` instantiates `Poseidon` inside the arithmetic ZKP circuit.)*
 
