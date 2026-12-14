@@ -126,8 +126,10 @@ T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}
 $$
 
 $$
-\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)
+\rho_{\text{syn}}(r, t) = \begin{cases} \rho_{\text{self}}(r) & \text{if } \mathcal{P}(r) = \emptyset \\ 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
 $$
+ここで $\rho_{\text{self}}(r) \in [0, 1]$ は、ノード $r$ 自身のペイロードに固有の合成汚染率であり、親とは独立に評価される。ルートノード（$\mathcal{P}(r) = \emptyset$）は親から汚染を継承しないため、その率はちょうど $\rho_{\text{self}}(r)$ である。空集合に対する和を非ルート側の式に代入してはならない（代入すると全ての一次記録で $\rho_{\text{syn}} = 1$ になる）。**要判断：** $\rho_{\text{self}}(r)$ の測定・証明方法（評価主体、測定手法、ノードコミットメントへの束縛）は本仕様では未定義であり、本定義はデフォルト値を一切含意しない。
+
 
 ##### 5.4 非同期ティア昇格の状態遷移
 
