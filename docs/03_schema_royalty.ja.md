@@ -3,7 +3,7 @@
 [*English Version (03_schema_royalty.en.md)*](./03_schema_royalty.en.md)
 
 **ドキュメントID:** DLPS-SPEC-03  
-**ステータス:** RFC Draft v1.0 (Public Tier 1 仕様)  
+**ステータス:** RFC Draft v1.0 (Public 仕様)  
 **ライセンス:** MIT License  
 **設計補助:** AI-Assisted Structural Engineering
 
@@ -177,9 +177,9 @@
 
 #### 2. Lineage Query & ZKP Verifier API エンドポイント仕様
 
-##### 2.1 推移的純度および遅延評価ティア照会
+##### 2.1 推移的純度および遅延評価保証等級照会
 
-全祖先にわたって $\text{Tier}_{\text{eff}}(r, t)$（`Patch-DL-04`）、$T_{\text{lineage}}(r, t)$（`Patch-DL-01`）、および遡及的失効ステータスを動的に評価する。
+全祖先にわたって $\text{Assurance}_{\text{eff}}(r, t)$（`Patch-DL-04`）、$T_{\text{lineage}}(r, t)$（`Patch-DL-01`）、および遡及的失効ステータスを動的に評価する。
 
 * **エンドポイント:** `GET /v1/lineage/{node_id}/purity`
 * **レスポンス（`200 OK`）:**
@@ -204,9 +204,9 @@
 * **リクエストペイロード:** `{ "node_id": "...", "proof_hex": "...", "public_inputs": { ... } }`
 * **レスポンス（`200 OK`）:** `{ "verified": true, "circuit_id": "satori-lineage-v1", "ledger_anchor_tx": "0x9c82..." }`
 
-##### 2.3 非同期ティア昇格の申請
+##### 2.3 非同期保証等級昇格の申請
 
-登録完了後の査読結果またはハードウェア監査証明 $\Pi_{\text{audit}}(r, t)$ を提出し、$\text{Tier}_{\text{state}}(r, t)$ を単調上位遷移（$\text{Tier 3} \to \text{Tier 1}$）させる。
+登録完了後の査読結果またはハードウェア監査証明 $\Pi_{\text{audit}}(r, t)$ を提出し、$\text{Assurance}_{\text{state}}(r, t)$ を単調上位遷移（$\text{Assurance Level C} \to \text{Assurance Level A}$）させる。
 
 * **エンドポイント:** `POST /v1/lineage/{node_id}/promote`
 * **リクエストペイロード:** `{ "target_tier": 1, "audit_proof_hex": "0x55e1..." }`

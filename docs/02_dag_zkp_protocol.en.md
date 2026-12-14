@@ -3,11 +3,11 @@
 [*日本語版 (02_dag_zkp_protocol.ja.md)*](./02_dag_zkp_protocol.ja.md)
 
 **Document ID:** DLPS-SPEC-02  
-**Status:** RFC Draft v1.0 (Public Tier 1 Specification)  
+**Status:** RFC Draft v1.0 (Public Specification)  
 **License:** MIT License  
 **Engineering Note:** AI-Assisted Structural Engineering
 
-This document specifies the state-machine transitions, cryptographic node-binding rules, **Satori ZKP Shield** circuit public interfaces, asynchronous tier promotion protocol, **Cryptographic Shredding** structure [Hypothesis] (as to GDPR adequacy: `ISSUES.en.md` Issue #07), and interoperability bridges with **C2PA** and **W3C Verifiable Credentials (VC)** under the **Data Lineage & Provenance Spec**.
+This document specifies the state-machine transitions, cryptographic node-binding rules, **Satori ZKP Shield** circuit public interfaces, asynchronous assurance-level promotion protocol, **Cryptographic Shredding** structure [Hypothesis] (as to GDPR adequacy: `ISSUES.en.md` Issue #07), and interoperability bridges with **C2PA** and **W3C Verifiable Credentials (VC)** under the **Data Lineage & Provenance Spec**.
 
 ---
 
@@ -48,7 +48,7 @@ The **Satori ZKP Shield** is intended to enable an innovator to prove valid caus
 | :--- | :--- | :--- | :--- |
 | **Public Input** | $C_{\text{payload}}(r)$ | Poseidon commitment to the new derivative artifact $X_r$ | On-Chain / Public |
 | **Public Input** | $\{C_{\text{payload}}(p)\}_{p \in \mathcal{P}(r)}$ | Frozen commitments of all referenced parent nodes | On-Chain / Public |
-| **Public Input** | $\text{Tier}_{\text{eff}}(r)$ | Claimed effective assurance tier ($\{1, 2, 3\}$) | On-Chain / Public |
+| **Public Input** | $\text{Assurance}_{\text{eff}}(r)$ | Claimed effective Assurance Level (A strongest, C weakest; encoded $\{1, 2, 3\}$) | On-Chain / Public |
 | **Public Input** | $\theta_{\text{audit}}, \theta_{\text{causal}}$ | Public baseline thresholds for audit integrity and causal delta | On-Chain / Public |
 | **Private Witness** | $X_r, \rho_r$ | Raw derivative payload and cryptographic blinding factor | Secret (Prover Only) |
 | **Private Witness** | $\{X_p, \rho_p\}_{p \in \mathcal{P}(r)}$ | Raw parent payloads and blinding factors | Secret (Prover Only) |
@@ -60,24 +60,24 @@ The non-interactive zero-knowledge proof $\Pi_{\text{zkp}}(r)$ attests that the 
 2. **Parent Commitment Preimages:** $\forall p \in \mathcal{P}(r),\; \text{Poseidon}(X_p, \rho_p) = C_{\text{payload}}(p)$.
 3. **Intrinsic Audit Gate:** $\text{Audit-Score}(X_r) \ge \theta_{\text{audit}}$ (verifying structural formatting, noise distribution compliance, or hardware signature attestation inside the circuit).
 4. **Non-Trivial Causal Delta ($\Delta_{\text{causal}}$) [Hypothesis] [Not implemented]:** $\Delta_{\text{causal}}(\{X_p\}_{p \in \mathcal{P}(r)} \to X_r) > \theta_{\text{causal}}$, intended to prevent zero-effort copy-paste wrapper nodes from claiming attribution. The metric, its units, and lightweight in-circuit evaluation are unresolved (`ISSUES.en.md` Issue #08); the threshold value is unchanged and its calibration is 要判断 / [Needs empirical validation].
-5. **Weakest-Link Tier Enforcement:** $\text{Tier}_{\text{eff}}(r) = \max\left(\text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p)\right)$.
+5. **Weakest-Link Assurance-Level Enforcement:** $\text{Assurance}_{\text{eff}}(r) = \max\left(\text{Assurance}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Assurance}_{\text{eff}}(p)\right)$.
 
-*(Note: Temporal chaffing epoch window schedules and dummy-proof probability distributions used to obscure submission timing reside in Tier 2 `[Foundry Core / Proprietary Calibration]`.)*
+*(Note: Temporal chaffing epoch window schedules and dummy-proof probability distributions used to obscure submission timing reside in `[Foundry Core / Proprietary Calibration]`.)*
 
 ---
 
-#### 3. Asynchronous Tier Promotion (Tier 3 $\to$ Tier 1)
+#### 3. Asynchronous Assurance-Level Promotion (Assurance Level C $\to$ Assurance Level A)
 
-Early-stage laboratory notes, raw telemetry streams, and provisional patent drafts are frequently anchored immediately as **Tier 3 (Timestamped Ingress)** with the intent of establishing priority timestamps before formal peer review or hardware audit completes [Hypothesis]. Priority effect depends on the unspecified timestamp/ledger substrate and offline reconciliation (`ISSUES.en.md` Issue #09).
+Early-stage laboratory notes, raw telemetry streams, and provisional patent drafts are frequently anchored immediately as **Assurance Level C (Timestamped Ingress)** with the intent of establishing priority timestamps before formal peer review or hardware audit completes [Hypothesis]. Priority effect depends on the unspecified timestamp/ledger substrate and offline reconciliation (`ISSUES.en.md` Issue #09).
 
 ##### 3.1 Immutable Identifier & Monotonic Promotion Rule
-To prevent breaking downstream parent-hash references when an upstream draft matures, a node's digest $\text{ID}(r)$ is **never modified** upon promotion. Instead, the ledger maintains a mutable assurance state variable $\text{Tier}_{\text{state}}(r, t) \in \{1, 2, 3\}$ governed by monotonic upward transition:
+To prevent breaking downstream parent-hash references when an upstream draft matures, a node's digest $\text{ID}(r)$ is **never modified** upon promotion. Instead, the ledger maintains a mutable assurance state variable $\text{Assurance}_{\text{state}}(r, t)$ — Assurance Level A (strongest), B, or C (weakest), encoded numerically as $\{1, 2, 3\}$ ($1$ = A, $2$ = B, $3$ = C) in the formula below, so $\min$ selects the strongest level attained — governed by monotonic upward transition:
 
-$$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
+$$\text{Assurance}_{\text{state}}(r, t) = \min\left( \text{Assurance}_{\text{state}}(r, t^-),\; \text{EvalAssurance}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
 
-* **Upward-Only State Machine:** $\text{Tier}_{\text{state}}(r, t)$ can only decrease numerically ($3 \to 2 \to 1$, representing higher assurance).
-* **Downward Contamination Isolation:** Adverse events (falsification, retraction, canary-trap failure) never mutate $\text{Tier}_{\text{state}}$; instead, they trigger the revocation state $\text{Rev}(r, t) \in \{1: \text{Quarantine}, 2: \text{HardRevoked}\}$, collapsing transitive purity $T_{\text{lineage}}$ to $0$ across all descendants.
-* **Lazy Resolution (Patch-DL-04) [Defined] (as an evaluation rule; Hypothesis on cost):** Descendant nodes dynamically inherit the promoted rank at query time via $\text{Tier}_{\text{eff}}(r, t)$ without requiring re-signing of intermediate DAG edges. Query-time cost over deep ancestry / $O(1)$ folding is unresolved (`ISSUES.en.md` Issue #01).
+* **Upward-Only State Machine:** $\text{Assurance}_{\text{state}}(r, t)$ can only decrease numerically ($3 \to 2 \to 1$, i.e. Assurance Level C $\to$ B $\to$ A, representing higher assurance).
+* **Downward Contamination Isolation:** Adverse events (falsification, retraction, canary-trap failure) never mutate $\text{Assurance}_{\text{state}}$; instead, they trigger the revocation state $\text{Rev}(r, t) \in \{1: \text{Quarantine}, 2: \text{HardRevoked}\}$, collapsing transitive purity $T_{\text{lineage}}$ to $0$ across all descendants.
+* **Lazy Resolution (Patch-DL-04) [Defined] (as an evaluation rule; Hypothesis on cost):** Descendant nodes dynamically inherit the promoted rank at query time via $\text{Assurance}_{\text{eff}}(r, t)$ without requiring re-signing of intermediate DAG edges. Query-time cost over deep ancestry / $O(1)$ folding is unresolved (`ISSUES.en.md` Issue #01).
 
 ---
 

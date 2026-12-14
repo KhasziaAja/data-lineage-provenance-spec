@@ -3,11 +3,11 @@
 [*English Version (02_dag_zkp_protocol.en.md)*](./02_dag_zkp_protocol.en.md)
 
 **ドキュメントID:** DLPS-SPEC-02  
-**ステータス:** RFC Draft v1.0 (Public Tier 1 仕様)  
+**ステータス:** RFC Draft v1.0 (Public 仕様)  
 **ライセンス:** MIT License  
 **設計補助:** AI-Assisted Structural Engineering
 
-本書は、**Data Lineage & Provenance Spec（再帰的情報家系図・知財血統追跡・自動ロイヤリティ分配仕様）** における状態遷移機械（ステートマシン）、暗号学的ノード結合ルール、**Satori ZKP秘匿シールド（Satori ZKP Shield）** 回路の公開インターフェース、非同期ティア昇格プロトコル、**暗号化シュレッディング（Cryptographic Shredding）**構造[GDPR適合性については仮説：`ISSUES.ja.md` Issue #07]、および **C2PA** と **W3C Verifiable Credentials (VC)** との相互運用ブリッジ仕様を定義するものである。
+本書は、**Data Lineage & Provenance Spec（再帰的情報家系図・知財血統追跡・自動ロイヤリティ分配仕様）** における状態遷移機械（ステートマシン）、暗号学的ノード結合ルール、**Satori ZKP秘匿シールド（Satori ZKP Shield）** 回路の公開インターフェース、非同期保証等級昇格プロトコル、**暗号化シュレッディング（Cryptographic Shredding）**構造[GDPR適合性については仮説：`ISSUES.ja.md` Issue #07]、および **C2PA** と **W3C Verifiable Credentials (VC)** との相互運用ブリッジ仕様を定義するものである。
 
 ---
 
@@ -48,7 +48,7 @@ $$\sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} = 1$$
 | :--- | :--- | :--- | :--- |
 | **公開入力 (Public Input)** | $C_{\text{payload}}(r)$ | 新規派生成果物 $X_r$ に対する Poseidon コミットメント | オンチェーン / 公開 |
 | **公開入力 (Public Input)** | $\{C_{\text{payload}}(p)\}_{p \in \mathcal{P}(r)}$ | 参照される全親ノードの凍結済みコミットメント群 | オンチェーン / 公開 |
-| **公開入力 (Public Input)** | $\text{Tier}_{\text{eff}}(r)$ | 主張される実効保証ランク（$\{1, 2, 3\}$） | オンチェーン / 公開 |
+| **公開入力 (Public Input)** | $\text{Assurance}_{\text{eff}}(r)$ | 主張される実効保証等級（A が最強、C が最弱。数値符号化 $\{1, 2, 3\}$） | オンチェーン / 公開 |
 | **公開入力 (Public Input)** | $\theta_{\text{audit}}, \theta_{\text{causal}}$ | 監査整合性および因果デルタの公開基準閾値 | オンチェーン / 公開 |
 | **秘匿証人 (Private Witness)** | $X_r, \rho_r$ | 生派生ペイロードおよび暗号学的ブラインディング因子 | 秘匿（証明者のみ保持） |
 | **秘匿証人 (Private Witness)** | $\{X_p, \rho_p\}_{p \in \mathcal{P}(r)}$ | 生親ペイロードおよびブラインディング因子群 | 秘匿（証明者のみ保持） |
@@ -60,24 +60,24 @@ $$\sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} = 1$$
 2. **親コミットメント原像：** $\forall p \in \mathcal{P}(r),\; \text{Poseidon}(X_p, \rho_p) = C_{\text{payload}}(p)$。
 3. **単体監査ゲート：** $\text{Audit-Score}(X_r) \ge \theta_{\text{audit}}$（構造フォーマット、ノイズ分布適合性、またはハードウェア署名証明を回路内で検証）。
 4. **非自明な因果デルタ（$\Delta_{\text{causal}}$）[仮説][未実装]：** $\Delta_{\text{causal}}(\{X_p\}_{p \in \mathcal{P}(r)} \to X_r) > \theta_{\text{causal}}$。労力ゼロのコピー＆ペーストラッパーノードによる貢献度かすめ取りの防止を意図する。指標、その単位、軽量な回路内評価は未解決であり（`ISSUES.ja.md` Issue #08）、閾値自体は変更せず、その較正は要判断／[要実証]である。
-5. **最小信頼継承則の強制：** $\text{Tier}_{\text{eff}}(r) = \max\left(\text{Tier}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Tier}_{\text{eff}}(p)\right)$。
+5. **最小信頼継承則の強制：** $\text{Assurance}_{\text{eff}}(r) = \max\left(\text{Assurance}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Assurance}_{\text{eff}}(p)\right)$。
 
-*(※提出タイミングの相関を隠蔽するために用いられる時間遅延ミキシング[Temporal Chaffing]のエポック窓スケジュールおよびダミー証明確率分布は、Tier 2 `[Foundry Core / Proprietary Calibration]` に隔離される。)*
+*(※提出タイミングの相関を隠蔽するために用いられる時間遅延ミキシング[Temporal Chaffing]のエポック窓スケジュールおよびダミー証明確率分布は、`[Foundry Core / Proprietary Calibration]` に隔離される。)*
 
 ---
 
-#### 3. 非同期ティア昇格（Tier 3 $\to$ Tier 1）
+#### 3. 非同期保証等級昇格（Assurance Level C $\to$ Assurance Level A）
 
-初期段階の研究室メモ、生テレメトリストリーム、および仮特許出願ドラフトは、正式な査読やハードウェア監査が完了する前に優先権タイムスタンプを確立する意図で、即座に **Tier 3（タイムスタンプ入口）** としてアンカーされることが多い[仮説]。優先権効果は未規定の時刻／台帳基盤とオフライン調整に依存する（`ISSUES.ja.md` Issue #09）。
+初期段階の研究室メモ、生テレメトリストリーム、および仮特許出願ドラフトは、正式な査読やハードウェア監査が完了する前に優先権タイムスタンプを確立する意図で、即座に **Assurance Level C（タイムスタンプ入口）** としてアンカーされることが多い[仮説]。優先権効果は未規定の時刻／台帳基盤とオフライン調整に依存する（`ISSUES.ja.md` Issue #09）。
 
 ##### 3.1 不変識別子と単調昇格ルール
-上流ドラフトの成熟時に下流の親ハッシュ参照が破壊されるのを防ぐため、昇格時であってもノードのダイジェスト $\text{ID}(r)$ は **一切変更されない**。代わりに、台帳は単調上位遷移によって制御される可変の保証状態変数 $\text{Tier}_{\text{state}}(r, t) \in \{1, 2, 3\}$ を保持する：
+上流ドラフトの成熟時に下流の親ハッシュ参照が破壊されるのを防ぐため、昇格時であってもノードのダイジェスト $\text{ID}(r)$ は **一切変更されない**。代わりに、台帳は単調上位遷移によって制御される可変の保証状態変数 $\text{Assurance}_{\text{state}}(r, t)$ を保持する。保証等級は Assurance Level A（最強）／B／C（最弱）であり、下式では数値 $\{1, 2, 3\}$（$1$ = A、$2$ = B、$3$ = C）で符号化するため、$\min$ は到達した最も強い等級を選択する：
 
-$$\text{Tier}_{\text{state}}(r, t) = \min\left( \text{Tier}_{\text{state}}(r, t^-),\; \text{EvalTier}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
+$$\text{Assurance}_{\text{state}}(r, t) = \min\left( \text{Assurance}_{\text{state}}(r, t^-),\; \text{EvalAssurance}\left(\Pi_{\text{audit}}(r, t)\right) \right)$$
 
-* **上位昇格専用ステートマシン：** $\text{Tier}_{\text{state}}(r, t)$ は数値的に減少する方向（$3 \to 2 \to 1$、すなわち上位保証への昇格）にのみ遷移する。
-* **下位汚染隔離との分離：** 不正事象（改ざん、撤回、カナリアトラップ失格）は $\text{Tier}_{\text{state}}$ を変更せず、代わりに失効状態 $\text{Rev}(r, t) \in \{1: \text{Quarantine}, 2: \text{HardRevoked}\}$ を発動させ、全子孫の推移的純度 $T_{\text{lineage}}$ を $0$ へ崩壊させる。
-* **遅延評価解決（Patch-DL-04）[評価規則としては定義済み；コストについては仮説]：** 子孫ノードはクエリ評価時に $\text{Tier}_{\text{eff}}(r, t)$ を通じて昇格後のランクを動的に継承するため、中間DAGエッジの再署名は不要である。深い祖先に対するクエリ時コスト／$O(1)$ 折り畳みは未解決である（`ISSUES.ja.md` Issue #01）。
+* **上位昇格専用ステートマシン：** $\text{Assurance}_{\text{state}}(r, t)$ は数値的に減少する方向（$3 \to 2 \to 1$、すなわち Assurance Level C $\to$ B $\to$ A への上位保証昇格）にのみ遷移する。
+* **下位汚染隔離との分離：** 不正事象（改ざん、撤回、カナリアトラップ失格）は $\text{Assurance}_{\text{state}}$ を変更せず、代わりに失効状態 $\text{Rev}(r, t) \in \{1: \text{Quarantine}, 2: \text{HardRevoked}\}$ を発動させ、全子孫の推移的純度 $T_{\text{lineage}}$ を $0$ へ崩壊させる。
+* **遅延評価解決（Patch-DL-04）[評価規則としては定義済み；コストについては仮説]：** 子孫ノードはクエリ評価時に $\text{Assurance}_{\text{eff}}(r, t)$ を通じて昇格後のランクを動的に継承するため、中間DAGエッジの再署名は不要である。深い祖先に対するクエリ時コスト／$O(1)$ 折り畳みは未解決である（`ISSUES.ja.md` Issue #01）。
 
 ---
 

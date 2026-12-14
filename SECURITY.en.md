@@ -3,27 +3,27 @@
 [*譌･譛ｬ隱樒沿 (SECURITY.ja.md)*](./SECURITY.ja.md)
 
 **Document ID:** DLPS-SEC-01  
-**Scope:** Public Tier 1 Specification & Tier 2 Boundary Governance  
+**Scope:** Public Specification & Foundry Core Boundary Governance  
 **License:** MIT License  
 **Engineering Note:** AI-Assisted Structural Engineering
 
 ---
 
-#### 1. Two-Tier Architectural Security Boundary
+#### 1. Public / Foundry Core Architectural Security Boundary
 
-To neutralize dependency-graph reconstruction attacks, diamond-DAG royalty inflation, and temporal timing correlation without compromising open protocol interoperability, the **Data Lineage & Provenance Spec (DLPS-SPEC-01)** enforces a strict separation between **Tier 1 (Public Protocol Specification)** and **Tier 2 (Foundry Core Calibration)**:
+To neutralize dependency-graph reconstruction attacks, diamond-DAG royalty inflation, and temporal timing correlation without compromising open protocol interoperability, the **Data Lineage & Provenance Spec (DLPS-SPEC-01)** enforces a strict separation between **Public (Public Protocol Specification)** and **Foundry Core (Calibration)**:
 
-| Governance Tier | Visibility & License | Scope & Controlled Components |
+| Disclosure Layer | Visibility & License | Scope & Controlled Components |
 | :--- | :--- | :--- |
-| **Tier 1: Public Protocol Specification** | Public (MIT License) | Merkle-DAG node/edge JSON Schemas (`LineageNode`, `RoyaltySplitReceipt`), weakest-link invariants (Tier<sub>eff</sub>), logarithmic purity clamp (`Patch-DL-01`), normalized edge-mass conservation (`Patch-DL-02`), Satori ZKP public I/O relations (<i>R</i><sub>Lineage</sub>), asynchronous tier promotion transitions, cryptographic shredding procedures (`Patch-DL-03`), and C2PA/W3C VC bridge specifications. |
-| **Tier 2: Foundry Core Calibration** | Restricted / Proprietary | Domain-specific DAG attenuation curves (&delta;<sub>dag</sub>), temporal chaffing epoch window schedules, dummy-proof probability distributions, verifier collusion canary-trap sampling rates, adversarial causal-delta embedding margins, and root anchor signing infrastructure. |
+| **Public: Public Protocol Specification** | Public (MIT License) | Merkle-DAG node/edge JSON Schemas (`LineageNode`, `RoyaltySplitReceipt`), weakest-link invariants (Assurance<sub>eff</sub>), logarithmic purity clamp (`Patch-DL-01`), normalized edge-mass conservation (`Patch-DL-02`), Satori ZKP public I/O relations (<i>R</i><sub>Lineage</sub>), asynchronous assurance-level promotion transitions, cryptographic shredding procedures (`Patch-DL-03`), and C2PA/W3C VC bridge specifications. |
+| **Foundry Core: Calibration** | Restricted / Proprietary | Domain-specific DAG attenuation curves (&delta;<sub>dag</sub>), temporal chaffing epoch window schedules, dummy-proof probability distributions, verifier collusion canary-trap sampling rates, adversarial causal-delta embedding margins, and root anchor signing infrastructure. |
 
 ##### Expected vs. Out-of-Scope Vulnerability Reports
 
-* **In-Scope (Actionable Reports):** Cryptographic collision or preimage bypasses in Merkle-DAG parent binding, zero-knowledge soundness flaws in $\mathcal{R}_{\text{Lineage}}$, edge-mass normalization bypasses allowing diamond-DAG royalty inflation, lazy-evaluation tier resolution leaks, or JSON Schema parser vulnerabilities.
+* **In-Scope (Actionable Reports):** Cryptographic collision or preimage bypasses in Merkle-DAG parent binding, zero-knowledge soundness flaws in $\mathcal{R}_{\text{Lineage}}$, edge-mass normalization bypasses allowing diamond-DAG royalty inflation, lazy-evaluation assurance-level resolution leaks, or JSON Schema parser vulnerabilities.
 * **Out-of-Scope (By Design):**
-  * Theoretical gaming scenarios evaluated solely against static Tier 1 reference baseline constants ($\gamma_{\text{depth}} = 0.01$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$) without Tier 2 dynamic calibration.
-  * Requests seeking disclosure of Tier 2 (Foundry Core) proprietary constants, temporal chaffing schedules, or internal upstream oracle mappings.
+  * Theoretical gaming scenarios evaluated solely against static Public reference baseline constants ($\gamma_{\text{depth}} = 0.01$, $\delta_{\text{dag}} = 0.30$, $\theta_{\text{causal}} = 0.15$) without Foundry Core dynamic calibration.
+  * Requests seeking disclosure of Foundry Core proprietary constants, temporal chaffing schedules, or internal upstream oracle mappings.
   * Unregistered bilateral contracts executed off-DAG without cryptographic handover commitments.
 
 ---
@@ -65,7 +65,7 @@ Kc402vsGNeltpCs/3wUt75qunT52pnB8EXhZHBFqAQDrOPi2alh6mRvreAqQ
 
 #### 3. Institutional & Foundry Calibration Access
 
-Enterprise R&D consortia, patent clearinghouses, academic repositories, and foundation-model data pipelines seeking production integration with **Tier 2 (Foundry Core Calibration)**窶琶ncluding domain-specific royalty attenuation curves, temporal chaffing relays, and institutional root-anchor signing窶芭ay initiate vetted onboarding:
+Enterprise R&D consortia, patent clearinghouses, academic repositories, and foundation-model data pipelines seeking production integration with **Foundry Core (Calibration)**窶琶ncluding domain-specific royalty attenuation curves, temporal chaffing relays, and institutional root-anchor signing窶芭ay initiate vetted onboarding:
 
 * **Required Verification:** Submit institutional entity credentials (e.g., W3C Decentralized Identifier or corporate PKI certificate), target artifact domain (`PATENT_CLAIM`, `RND_EXPERIMENTAL_LOG`, `ACADEMIC_PREPRINT`), and expected daily node throughput encrypted under the PGP key above.
-* **Audit & Compliance:** All Tier 2 institutional nodes undergo baseline cryptographic enclave attestation (TEE/HSM) and GDPR cryptographic-shredding readiness verification prior to key provisioning.
+* **Audit & Compliance:** All Foundry Core institutional nodes undergo baseline cryptographic enclave attestation (TEE/HSM) and GDPR cryptographic-shredding readiness verification prior to key provisioning.

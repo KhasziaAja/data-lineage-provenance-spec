@@ -3,7 +3,7 @@
 [*日本語版 (03_schema_royalty.ja.md)*](./03_schema_royalty.ja.md)
 
 **Document ID:** DLPS-SPEC-03  
-**Status:** RFC Draft v1.0 (Public Tier 1 Specification)  
+**Status:** RFC Draft v1.0 (Public Specification)  
 **License:** MIT License  
 **Engineering Note:** AI-Assisted Structural Engineering
 
@@ -177,9 +177,9 @@ Every artifact anchored in the Recursive Merkle-DAG—spanning patent claims, R&
 
 #### 2. Lineage Query & ZKP Verifier API Endpoints
 
-##### 2.1 Transitive Purity & Lazy Tier Query
+##### 2.1 Transitive Purity & Lazy Assurance-Level Query
 
-Evaluates $\text{Tier}_{\text{eff}}(r, t)$ (`Patch-DL-04`), $T_{\text{lineage}}(r, t)$ (`Patch-DL-01`), and retroactive revocation status across all ancestors.
+Evaluates $\text{Assurance}_{\text{eff}}(r, t)$ (`Patch-DL-04`), $T_{\text{lineage}}(r, t)$ (`Patch-DL-01`), and retroactive revocation status across all ancestors.
 
 * **Endpoint:** `GET /v1/lineage/{node_id}/purity`
 * **Response (`200 OK`):**
@@ -204,9 +204,9 @@ Verifies an incoming derivative proof $\Pi_{\text{zkp}}(r)$ against frozen paren
 * **Request Payload:** `{ "node_id": "...", "proof_hex": "...", "public_inputs": { ... } }`
 * **Response (`200 OK`):** `{ "verified": true, "circuit_id": "satori-lineage-v1", "ledger_anchor_tx": "0x9c82..." }`
 
-##### 2.3 Asynchronous Tier Promotion Submission
+##### 2.3 Asynchronous Assurance-Level Promotion Submission
 
-Submits post-registration peer review or hardware audit proof $\Pi_{\text{audit}}(r, t)$ to advance $\text{Tier}_{\text{state}}(r, t)$ monotonically ($\text{Tier 3} \to \text{Tier 1}$).
+Submits post-registration peer review or hardware audit proof $\Pi_{\text{audit}}(r, t)$ to advance $\text{Assurance}_{\text{state}}(r, t)$ monotonically ($\text{Assurance Level C} \to \text{Assurance Level A}$).
 
 * **Endpoint:** `POST /v1/lineage/{node_id}/promote`
 * **Request Payload:** `{ "target_tier": 1, "audit_proof_hex": "0x55e1..." }`
