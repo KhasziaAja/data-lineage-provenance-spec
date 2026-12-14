@@ -126,8 +126,10 @@ T_{\text{lineage}}(r, t) = \mathbb{I}\left( \max_{u \in \text{Anc}(r) \cup \{r\}
 $$
 
 $$
-\rho_{\text{syn}}(r, t) = 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right)
+\rho_{\text{syn}}(r, t) = \begin{cases} \rho_{\text{self}}(r) & \text{if } \mathcal{P}(r) = \emptyset \\ 1 - \left(1 - \rho_{\text{self}}(r)\right) \cdot \sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} \left(1 - \rho_{\text{syn}}(p, t)\right) & \text{if } \mathcal{P}(r) \neq \emptyset \end{cases}
 $$
+Here $\rho_{\text{self}}(r) \in [0, 1]$ is the intrinsic synthetic-contamination fraction of node $r$'s own payload, assessed independently of its parents. A root node ($\mathcal{P}(r) = \emptyset$) inherits no contamination, so its rate is exactly $\rho_{\text{self}}(r)$; the empty parent sum must not be substituted into the non-root branch (doing so yields $\rho_{\text{syn}} = 1$ for every primary record). **TBD (要判断):** this specification does not yet define how $\rho_{\text{self}}(r)$ is measured or attested — the assessing party, measurement method, and binding to the node commitment remain to be specified, and no default value is implied by this definition.
+
 
 ##### 5.4 Asynchronous Tier Promotion State Transition
 
