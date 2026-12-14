@@ -216,7 +216,7 @@ Submits post-registration peer review or hardware audit proof $\Pi_{\text{audit}
 
 #### 3. Stealth Cumulative Payout & `RoyaltySplitReceipt` (`Patch-DL-05`)
 
-To prevent competitors from reverse-engineering R&D supply chains from itemized payout ratios (`Patch-DL-05`), pairwise attributions $W(u \to r^*)$ are computed inside an epoch-level ZK-Rollup. External clearinghouses receive only aggregated, unlinkable cumulative payout receipts per recipient per epoch.
+To mitigate competitors reverse-engineering R&D supply chains from itemized payout ratios (`Patch-DL-05`) [Hypothesis] [Not implemented], pairwise attributions $W(u \to r^*)$ are specified to be computed inside an epoch-level ZK-Rollup, with external clearinghouses receiving only aggregated cumulative payout receipts per recipient per epoch. Receipts not containing pairwise links is [Defined] by the schema below; unlinkability against topology/timing analysis is not established — formal graph-differential-privacy bounds are unresolved (`ISSUES.en.md` Issue #02).
 
 ##### 3.1 `RoyaltySplitReceipt` JSON Schema (v1.0)
 
@@ -253,7 +253,7 @@ To prevent competitors from reverse-engineering R&D supply chains from itemized 
     "contributing_terminals_disclosed": {
       "type": "boolean",
       "const": false,
-      "description": "Enforces Patch-DL-05: pairwise links to commercial terminal nodes are never exposed."
+      "description": "Patch-DL-05 [Defined] (as a schema constraint; Hypothesis as unlinkability): pairwise links to commercial terminal nodes are not included in this receipt. Topology-based inference is unresolved (ISSUES.en.md Issue #02)."
     },
     "rollup_zkp_proof": {
       "type": "object",
