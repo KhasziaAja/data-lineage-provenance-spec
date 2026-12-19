@@ -83,7 +83,7 @@ Every artifact anchored in the Recursive Merkle-DAG—spanning patent claims, R&
       "properties": {
         "commitment_hex": { "type": "string", "pattern": "^0x[a-f0-9]{64}$" },
         "offchain_uri": { "type": "string", "format": "uri" },
-        "shredding_compatible": { "type": "boolean", "const": true }
+        "shredding_compatible": { "type": "boolean", "description": "Self-declared structural-compatibility claim by the issuer; not a legal-compliance determination. GDPR/statutory-erasure adequacy of residual commitments and graph metadata is unverified (ISSUES.en.md Issue #07)." }
       }
     },
     "parent_edges": {

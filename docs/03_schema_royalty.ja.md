@@ -83,7 +83,7 @@
       "properties": {
         "commitment_hex": { "type": "string", "pattern": "^0x[a-f0-9]{64}$" },
         "offchain_uri": { "type": "string", "format": "uri" },
-        "shredding_compatible": { "type": "boolean", "const": true }
+        "shredding_compatible": { "type": "boolean", "description": "発行者による構造的互換性の自己申告値であり、法的適合の判定ではない。残存コミットメント／グラフメタデータのGDPR・法定消去上の十分性は未検証（ISSUES.ja.md Issue #07）。" }
       }
     },
     "parent_edges": {
