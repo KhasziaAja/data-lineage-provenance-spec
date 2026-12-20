@@ -42,7 +42,7 @@ Every artifact anchored in the Recursive Merkle-DAG—spanning patent claims, R&
     "node_id": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$",
-      "description": "Content-addressed Merkle-DAG digest H(C_payload || Sort(Parent_IDs) || Meta)."
+      "description": "Content-addressed Merkle-DAG digest H(C_payload || Sort(Parent_IDs with alpha_weight) || Meta). Each alpha_weight is inside the signed digest input (batch 4 (A)), so post-hoc reweighting changes node_id."
     },
     "artifact_domain": {
       "type": "string",
@@ -218,12 +218,12 @@ Submits post-registration peer review or hardware audit proof $\Pi_{\text{audit}
 
 To mitigate competitors reverse-engineering R&D supply chains from itemized payout ratios (`Patch-DL-05`) [Hypothesis] [Not implemented], pairwise attributions $W(u \to r^*)$ are specified to be computed inside an epoch-level ZK-Rollup, with external clearinghouses receiving only aggregated cumulative payout receipts per recipient per epoch. Receipts not containing pairwise links is [Defined] by the schema below; unlinkability against topology/timing analysis is not established — formal graph-differential-privacy bounds are unresolved (`ISSUES.en.md` Issue #02).
 
-##### 3.1 `RoyaltySplitReceipt` JSON Schema (v1.0)
+##### 3.1 `RoyaltySplitReceipt` JSON Schema (v1.1)
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dlps-spec.org/schemas/royalty-split-receipt-v1.0.json",
+  "$id": "https://dlps-spec.org/schemas/royalty-split-receipt-v1.1.json",
   "title": "DLPS Stealth Cumulative Royalty Receipt",
   "type": "object",
   "required": [
@@ -233,10 +233,12 @@ To mitigate competitors reverse-engineering R&D supply chains from itemized payo
     "recipient_stealth_address",
     "pool_breakdown",
     "contributing_terminals_disclosed",
-    "rollup_zkp_proof"
+    "rollup_zkp_proof",
+    "calibration_binding",
+    "parameter_epoch"
   ],
   "properties": {
-    "schema_version": { "type": "string", "const": "1.0.0" },
+    "schema_version": { "type": "string", "const": "1.1.0" },
     "receipt_id": { "type": "string", "format": "uuid" },
     "settlement_epoch": { "type": "string", "description": "ISO-8601 epoch window identifier (e.g., 2026-W48)." },
     "recipient_stealth_address": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" },
@@ -255,6 +257,27 @@ To mitigate competitors reverse-engineering R&D supply chains from itemized payo
       "const": false,
       "description": "Patch-DL-05 [Defined] (as a schema constraint; Hypothesis as unlinkability): pairwise links to commercial terminal nodes are not included in this receipt. Topology-based inference is unresolved (ISSUES.en.md Issue #02)."
     },
+    "calibration_binding": {
+      "type": "object",
+      "description": "Calibration binding envelope (batch 4 (A); canonical policy in the profile repository). Binds this artifact to the exact non-public parameter set, circuit, and verification key behind the judgment, without disclosing their values. parameter_commitment MUST be salted or a Merkle root over individually salted leaves (bare hashes of low-entropy values are prohibited). parameter_commitment, circuit_hash, and verification_key_hash MUST be public inputs of the associated proof. Identity/consistency/validity/attribution: [Bound but non-public]. Parameter adequacy: [Unverified].",
+      "required": ["parameter_set_id", "parameter_commitment", "circuit_id", "circuit_hash", "verification_key_hash", "proof_system", "schema_version", "issuer_key_id", "valid_from", "valid_until", "revocation_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "parameter_set_id": { "type": "string", "minLength": 1 },
+        "parameter_commitment": { "type": "string", "minLength": 1 },
+        "circuit_id": { "type": "string", "minLength": 1 },
+        "circuit_hash": { "type": "string", "minLength": 1 },
+        "verification_key_hash": { "type": "string", "minLength": 1 },
+        "proof_system": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "minLength": 1 },
+        "issuer_key_id": { "type": "string", "minLength": 1 },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": "string", "format": "date-time" },
+        "supersedes": { "type": "string" },
+        "revocation_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "parameter_epoch": { "type": "string", "minLength": 1, "description": "Epoch in which the bound distribution parameter set applies; post-hoc parameter changes for a past epoch are detectable against calibration_binding." },
     "rollup_zkp_proof": {
       "type": "object",
       "required": ["circuit_id", "epoch_state_root", "proof_hex"],
@@ -273,3 +296,7 @@ To mitigate competitors reverse-engineering R&D supply chains from itemized payo
 1. **Zero-Knowledge Rollup Verification:** Clearinghouses validate `rollup_zkp_proof` against the public `epoch_state_root` before executing disbursement.
 2. **Quarantine Holdback:** Any ancestor node entering `QUARANTINE` (`rev_code = 1`) during the active epoch has its accrued payout routed to an escrow holdback account until challenge resolution (`Issue #05`).
 3. **Hard-Revocation Forfeiture:** Nodes transitioning to `HARD_REVOKED` (`rev_code = 2`) forfeit uncollected epoch distributions, re-normalizing the denominator across valid ancestors.
+
+##### 3.3 Calibration Binding for Distribution Parameters (batch 4 (A)) [Defined format] [Not implemented registry]
+
+Royalty distribution is a monetary allocation, so the receipt (schema v1.1) MUST bind the distribution parameter set that produced it: `calibration_binding` (canonical policy in the profile repository; salted commitment, bare hashes of low-entropy values prohibited) plus `parameter_epoch`, the epoch in which that set applies. A later parameter change therefore cannot be retroactively applied to a past epoch without breaking the binding. Grading: binding identity/consistency/validity/attribution [Bound but non-public]; payout arithmetic within the disclosed parameter scope [Publicly reproducible]; parameter adequacy and alpha objectivity [Unverified]. Legacy v1.0 receipts carry no binding; their distribution-parameter identity is [Unverified].

@@ -218,12 +218,12 @@
 
 個別のロイヤリティ分配比率から競合他社に極秘のR&Dサプライチェーンを逆算されるリスクを緩和するため（`Patch-DL-05`）[仮説][未実装]、ペア単位の帰属比率 $W(u \to r^*)$ はエポック単位の ZK-Rollup 内部で計算されるよう規定され、外部の清算機関（Clearinghouse）には受取人ごと・エポックごとに集約された累積清算レシートのみが発行される。レシートにペアリンクを含めないことは下のスキーマで[定義済み]であるが、トポロジー／タイミング分析に対するリンク不能性は確立していない。形式的グラフ差分プライバシー境界は未解決である（`ISSUES.ja.md` Issue #02）。
 
-##### 3.1 `RoyaltySplitReceipt` 標準 JSON スキーマ (v1.0)
+##### 3.1 `RoyaltySplitReceipt` 標準 JSON スキーマ (v1.1)
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dlps-spec.org/schemas/royalty-split-receipt-v1.0.json",
+  "$id": "https://dlps-spec.org/schemas/royalty-split-receipt-v1.1.json",
   "title": "DLPS Stealth Cumulative Royalty Receipt",
   "type": "object",
   "required": [
@@ -233,10 +233,12 @@
     "recipient_stealth_address",
     "pool_breakdown",
     "contributing_terminals_disclosed",
-    "rollup_zkp_proof"
+    "rollup_zkp_proof",
+    "calibration_binding",
+    "parameter_epoch"
   ],
   "properties": {
-    "schema_version": { "type": "string", "const": "1.0.0" },
+    "schema_version": { "type": "string", "const": "1.1.0" },
     "receipt_id": { "type": "string", "format": "uuid" },
     "settlement_epoch": { "type": "string", "description": "ISO-8601 エポック窓識別子（例: 2026-W48）。" },
     "recipient_stealth_address": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" },
@@ -255,6 +257,27 @@
       "const": false,
       "description": "Patch-DL-05[スキーマ制約としては定義済み；リンク不能性としては仮説]：商業ターミナルノードとのペアリンクは本レシートに含まれない。トポロジーに基づく推論は未解決（ISSUES.ja.md Issue #02）。"
     },
+    "calibration_binding": {
+      "type": "object",
+      "description": "Calibration binding envelope (batch 4 (A); canonical policy in the profile repository). Binds this artifact to the exact non-public parameter set, circuit, and verification key behind the judgment, without disclosing their values. parameter_commitment MUST be salted or a Merkle root over individually salted leaves (bare hashes of low-entropy values are prohibited). parameter_commitment, circuit_hash, and verification_key_hash MUST be public inputs of the associated proof. Identity/consistency/validity/attribution: [Bound but non-public]. Parameter adequacy: [Unverified].",
+      "required": ["parameter_set_id", "parameter_commitment", "circuit_id", "circuit_hash", "verification_key_hash", "proof_system", "schema_version", "issuer_key_id", "valid_from", "valid_until", "revocation_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "parameter_set_id": { "type": "string", "minLength": 1 },
+        "parameter_commitment": { "type": "string", "minLength": 1 },
+        "circuit_id": { "type": "string", "minLength": 1 },
+        "circuit_hash": { "type": "string", "minLength": 1 },
+        "verification_key_hash": { "type": "string", "minLength": 1 },
+        "proof_system": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "minLength": 1 },
+        "issuer_key_id": { "type": "string", "minLength": 1 },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": "string", "format": "date-time" },
+        "supersedes": { "type": "string" },
+        "revocation_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "parameter_epoch": { "type": "string", "minLength": 1, "description": "Epoch in which the bound distribution parameter set applies; post-hoc parameter changes for a past epoch are detectable against calibration_binding." },
     "rollup_zkp_proof": {
       "type": "object",
       "required": ["circuit_id", "epoch_state_root", "proof_hex"],
@@ -273,3 +296,7 @@
 1. **ゼロ知識ロールアップ検証:** 清算機関は実際の資金送金を実行する前に、公開された `epoch_state_root` に対して `rollup_zkp_proof` の正当性を検証する。
 2. **隔離ステータス（`QUARANTINE`）の保留処理:** 対象エポック期間中に `QUARANTINE`（`rev_code = 1`）へ移行した祖先ノードの発生分ロイヤリティは、異議申し立てが解決するまでエスクロー保留口座へ隔離される（`Issue #05` 参照）。
 3. **確定失効（`HARD_REVOKED`）の没収再配分:** `HARD_REVOKED`（`rev_code = 2`）へ確定したノードは未回収のエポック分配権を喪失し、分母が正当な残存祖先ノード群の間で再正規化される。
+
+##### 3.3 配分パラメータのキャリブレーション束縛（第4弾(A)）[Defined format] [Not implemented registry]
+
+ロイヤリティ配分は金銭配分であるため、レシート（スキーマv1.1）はそれを生んだ配分パラメータ集合を束縛しなければならない: `calibration_binding`（正準ポリシーはプロフィール・リポジトリ。ソルト付きコミットメント、低エントロピー値の素ハッシュ禁止）と、その集合が適用される `parameter_epoch`。これにより事後のパラメータ変更を過去エポックへ遡及適用すると束縛が壊れて検出できる。格付け: 束縛の同一性・一貫性・有効期間・帰属 [Bound but non-public]、開示範囲内の支払い算術 [Publicly reproducible]、パラメータ妥当性とαの客観性 [Unverified]。旧v1.0レシートは束縛を持たず、配分パラメータ同一性は [Unverified]。各 `alpha_weight` は署名対象のノード・ダイジェスト入力に含めること（事後の重み変更は `node_id` を変える）。
