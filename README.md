@@ -10,6 +10,10 @@
 
 > **Maturity tags:** [Defined] = defined in this specification (a definition, not an empirical or legal guarantee); [Hypothesis] = design hypothesis whose mechanism or security property is not yet established; [Not implemented] = no implementation or complete protocol is specified yet; [Needs empirical validation] = requires measurement, calibration, or legal/operational validation. Tags qualify confidence only and do not change the intended meaning of a claim. Where a tag cites `ISSUES.en.md`, read the claim as conditional until that issue is resolved.
 
+> **Core hypothesis [Hypothesis]:** If causal derivation can be proven without revealing content, and attribution shares are bound by a conservation law, value can be returned to upstream contributions (including failure logs) while keeping secrets intact.
+>
+> **Falsified if:** there is no objective way to determine derivation weights (α) and the allocation can be manipulated cheaply (e.g., Sybil attacks).
+
 
 ---
 
