@@ -50,6 +50,8 @@ $$\sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} = 1$$
 | **公開入力 (Public Input)** | $\{C_{\text{payload}}(p)\}_{p \in \mathcal{P}(r)}$ | 参照される全親ノードの凍結済みコミットメント群 | オンチェーン / 公開 |
 | **公開入力 (Public Input)** | $\text{Assurance}_{\text{eff}}(r)$ | 主張される実効保証等級（A が最強、C が最弱。数値符号化 $\{1, 2, 3\}$） | オンチェーン / 公開 |
 | **公開入力 (Public Input)** | $\theta_{\text{audit}}, \theta_{\text{causal}}$ | 監査整合性および因果デルタの公開基準閾値 | オンチェーン / 公開 |
+| **公開入力 (Public Input)** | `parameter_commitment` | 非公開キャリブレーション・パラメータ集合へのソルト付きコミットメント（第4弾(A)束縛エンベロープ） | オンチェーン / 公開 |
+| **公開入力 (Public Input)** | `circuit_hash`, `verification_key_hash` | 証明を正確な回路・検証鍵へ束縛するハッシュ | オンチェーン / 公開 |
 | **秘匿証人 (Private Witness)** | $X_r, \rho_r$ | 生派生ペイロードおよび暗号学的ブラインディング因子 | 秘匿（証明者のみ保持） |
 | **秘匿証人 (Private Witness)** | $\{X_p, \rho_p\}_{p \in \mathcal{P}(r)}$ | 生親ペイロードおよびブラインディング因子群 | 秘匿（証明者のみ保持） |
 
@@ -63,6 +65,15 @@ $$\sum_{p \in \mathcal{P}(r)} \alpha_{p \to r} = 1$$
 5. **最小信頼継承則の強制：** $\text{Assurance}_{\text{eff}}(r) = \max\left(\text{Assurance}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Assurance}_{\text{eff}}(p)\right)$。
 
 *(※提出タイミングの相関を隠蔽するために用いられる時間遅延ミキシング[Temporal Chaffing]のエポック窓スケジュールおよびダミー証明確率分布は、`[Foundry Core / Proprietary Calibration]` に隔離される。)*
+
+
+##### 2.3 キャリブレーション束縛と公開定数（第4弾(A)）[Defined format] [Not implemented registry]
+
+非公開キャリブレーション（時間的チャフィング・スケジュール、ダミー証明分布、その他の非公開因子パラメータ）は意図設計として非公開のままである。したがって全ての家系証明は `calibration_binding` エンベロープ（正準ポリシーはプロフィール・リポジトリ: `parameter_set_id`、ソルト付き `parameter_commitment`、`circuit_id`/`circuit_hash`、`verification_key_hash`、`proof_system`、`schema_version`、`issuer_key_id`、有効期間、`revocation_ref`）を必須とし、`parameter_commitment`/`circuit_hash`/`verification_key_hash` は公開入力（2.1節）としなければならない。低エントロピー値の素ハッシュは禁止し、コミットメントはソルト付き、または葉ごとにソルトしたMerkle rootとする。
+
+- **公開定数。** 公開済み定数（$\gamma = 0.01$、$\delta = 0.30$、$\theta_{\text{causal}} = 0.15$、$\theta_{\text{neg-max}} = 0.80$）は、節が明示的に規範値と記す場合を除き**参照値・未較正**である。本分類で値は変更しない。規範的に用いる場合は使用箇所で明示し、それを固定する集合の束縛エンベロープを伴うこと。
+- **辺重み。** 各 `alpha_weight` は署名対象のノード・ダイジェスト入力に含めなければならない（docs/03参照）。事後の重み変更は `node_id` を変え検出可能になる。質量保存（$\sum \alpha = 1$）は公開不変条件かつ証明対象であり、算術としては [Publicly reproducible]、個別の $\alpha$ 割当ての客観性は [Unverified] のままである。
+- **格付け。** 束縛の同一性・一貫性・有効期間・帰属: [Bound but non-public]。`Audit-Score`/$\Delta_{\text{causal}}$ の妥当性: [Unverified]（Issue #08）。エンベロープのない証明はキャリブレーション同一性 [Unverified]。
 
 ---
 

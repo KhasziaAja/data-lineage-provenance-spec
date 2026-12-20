@@ -50,6 +50,8 @@ The **Satori ZKP Shield** is intended to enable an innovator to prove valid caus
 | **Public Input** | $\{C_{\text{payload}}(p)\}_{p \in \mathcal{P}(r)}$ | Frozen commitments of all referenced parent nodes | On-Chain / Public |
 | **Public Input** | $\text{Assurance}_{\text{eff}}(r)$ | Claimed effective Assurance Level (A strongest, C weakest; encoded $\{1, 2, 3\}$) | On-Chain / Public |
 | **Public Input** | $\theta_{\text{audit}}, \theta_{\text{causal}}$ | Public baseline thresholds for audit integrity and causal delta | On-Chain / Public |
+| **Public Input** | `parameter_commitment` | Salted commitment to the non-public calibration parameter set (batch 4 (A) binding envelope) | On-Chain / Public |
+| **Public Input** | `circuit_hash`, `verification_key_hash` | Hashes binding the proof to the exact circuit and verification key | On-Chain / Public |
 | **Private Witness** | $X_r, \rho_r$ | Raw derivative payload and cryptographic blinding factor | Secret (Prover Only) |
 | **Private Witness** | $\{X_p, \rho_p\}_{p \in \mathcal{P}(r)}$ | Raw parent payloads and blinding factors | Secret (Prover Only) |
 
@@ -63,6 +65,14 @@ The non-interactive zero-knowledge proof $\Pi_{\text{zkp}}(r)$ attests that the 
 5. **Weakest-Link Assurance-Level Enforcement:** $\text{Assurance}_{\text{eff}}(r) = \max\left(\text{Assurance}_{\text{proc}}(r),\; \max_{p \in \mathcal{P}(r)} \text{Assurance}_{\text{eff}}(p)\right)$.
 
 *(Note: Temporal chaffing epoch window schedules and dummy-proof probability distributions used to obscure submission timing reside in `[Foundry Core / Proprietary Calibration]`.)*
+
+##### 2.3 Calibration Binding & Public Constants (batch 4 (A)) [Defined format] [Not implemented registry]
+
+Non-public calibration (temporal chaffing schedules, dummy-proof distributions, and any non-public factor parameters) remains non-public by design. Every lineage proof MUST therefore carry a `calibration_binding` envelope (canonical policy in the profile repository: `parameter_set_id`, salted `parameter_commitment`, `circuit_id`/`circuit_hash`, `verification_key_hash`, `proof_system`, `schema_version`, `issuer_key_id`, validity window, `revocation_ref`), and `parameter_commitment`/`circuit_hash`/`verification_key_hash` MUST be public inputs (Section 2.1) so the proof is bound to the parameter set rather than merely accompanied by it. Bare hashes of low-entropy parameter values are prohibited; commitments MUST be salted or Merkle roots over individually salted leaves.
+
+- **Public constants.** The published constants ($\gamma = 0.01$, $\delta = 0.30$, $\theta_{\text{causal}} = 0.15$, $\theta_{\text{neg-max}} = 0.80$) are **reference values, uncalibrated**, unless a section explicitly marks one normative. Their values are unchanged by this classification; a normative use MUST state so at the point of use and carry the binding envelope for the set that fixes it.
+- **Edge weights.** Each `alpha_weight` MUST be included in the signed node digest input (see docs/03), so post-hoc reweighting changes `node_id` and is detectable. Mass conservation ($\sum \alpha = 1$) is a public invariant and a proof target: [Publicly reproducible] as arithmetic, while the objectivity of any particular $\alpha$ assignment remains [Unverified].
+- **Grading.** Binding identity/consistency/validity/attribution: [Bound but non-public]. `Audit-Score`/$\Delta_{\text{causal}}$ adequacy: [Unverified] (Issue #08). Proofs without an envelope: calibration identity [Unverified].
 
 ---
 
