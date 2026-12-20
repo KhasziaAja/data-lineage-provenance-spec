@@ -300,3 +300,11 @@ To mitigate competitors reverse-engineering R&D supply chains from itemized payo
 ##### 3.3 Calibration Binding for Distribution Parameters (batch 4 (A)) [Defined format] [Not implemented registry]
 
 Royalty distribution is a monetary allocation, so the receipt (schema v1.1) MUST bind the distribution parameter set that produced it: `calibration_binding` (canonical policy in the profile repository; salted commitment, bare hashes of low-entropy values prohibited) plus `parameter_epoch`, the epoch in which that set applies. A later parameter change therefore cannot be retroactively applied to a past epoch without breaking the binding. Grading: binding identity/consistency/validity/attribution [Bound but non-public]; payout arithmetic within the disclosed parameter scope [Publicly reproducible]; parameter adequacy and alpha objectivity [Unverified]. Legacy v1.0 receipts carry no binding; their distribution-parameter identity is [Unverified].
+
+## Grounding & Verification Requirements (batch 4 B-2)
+
+Status note (2026-12-20): the claims below remain [Hypothesis] / [Unverified]. This section does not ground them; it specifies exactly what evidence would be required before any of them may be stated as established, and cites only official sources verified on 2026-12-20. No legal conclusion is asserted.
+
+### B2-10. Deterministic royalty distribution: variable completeness
+- Determinism holds only over fully defined inputs. The following must each have a definition, a source, and an epoch-binding (batch 4 (A)) before payout arithmetic is described as deterministic: alpha_weight extraction (who assigns it, by what rule, with what appeal), w_i and BRS_i and every other weight in the split formula, Audit-Score / Delta_causal / EvalTier functions where they feed distribution, rounding and dust handling, and the treatment of nodes whose status changes mid-epoch.
+- Required artifact: a variable-completeness table (name, definition, source, public/bound/unverified grading) plus one worked end-to-end example whose arithmetic a third party can recompute from disclosed inputs alone. Until that table exists, the correct statement is: arithmetic is deterministic given the parameter set [Bound but non-public]; parameter adequacy and alpha objectivity are [Unverified].
